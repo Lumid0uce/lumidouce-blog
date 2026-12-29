@@ -8,7 +8,7 @@ const { slug, heading = '评论' } = Astro.props;
 
 <section class="mt-20 pt-10 border-t hairline" data-giscus-slug={slug}>
   <h3 class="font-cn-serif text-xl font-bold tracking-tight mb-6">{heading}</h3>
-  <div id="giscus-container" class="min-h-[160px] rounded-2xl border hairline p-4 sm:p-5 bg-[var(--surface)] transition-colors duration-300"></div>
+  <div id="giscus-container" class="giscus-shell min-h-[160px] rounded-2xl border hairline p-4 sm:p-5 transition-colors duration-300"></div>
 </section>
 
 <script is:inline>
@@ -16,54 +16,58 @@ const { slug, heading = '评论' } = Astro.props;
     var container = document.getElementById('giscus-container');
     if (!container) return;
 
-    var GISCUS_ORIGIN = 'https://giscus.app';
-    var giscusReady = false;
-    var appliedTheme = '';
+    var lastAppliedTheme = '';
 
     function isDarkMode() {
       return document.documentElement.dataset.theme === 'dark';
     }
 
     function currentGiscusTheme() {
-      // Use solid-canvas built-in themes so Chromium never paints an opaque white fallback behind transparent iframes
-      return isDarkMode() ? 'noborder_dark' : 'light';
+      // Solid opaque built-in themes matching our matte light (#fff) and starry night (#1e1e2e) shell
+      return isDarkMode() ? 'catppuccin_mocha' : 'light';
     }
 
-    function applyThemeToIframe(force) {
+    function syncGiscusTheme() {
       var theme = currentGiscusTheme();
-      var dark = isDarkMode();
-
       var scriptEl = container.querySelector('script[src*="giscus.app/client.js"]');
       if (scriptEl) scriptEl.setAttribute('data-theme', theme);
 
       var iframe = container.querySelector('iframe.giscus-frame') || document.querySelector('iframe.giscus-frame');
-      if (!iframe) return;
+      if (!iframe || !iframe.src || iframe.src.indexOf('giscus.app') === -1) return;
 
-      iframe.style.colorScheme = dark ? 'only dark' : 'only light';
+      iframe.style.colorScheme = isDarkMode() ? 'dark' : 'light';
 
-      if (!force && appliedTheme === theme && giscusReady) return;
+      try {
+        var url = new URL(iframe.src);
+        if (url.searchParams.get('theme') === theme && lastAppliedTheme === theme) return;
 
-      if (giscusReady && iframe.contentWindow) {
-        iframe.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: theme } } },
-          GISCUS_ORIGIN
-        );
-        appliedTheme = theme;
-      } else if (iframe.src && iframe.src.indexOf('giscus.app') !== -1) {
-        // If theme toggled while the iframe was still booting, update its src param directly
+        // First try instant postMessage, AND update iframe.src so theme switch is 100% guaranteed in every browser
         try {
-          var url = new URL(iframe.src);
-          if (url.searchParams.get('theme') !== theme) {
-            url.searchParams.set('theme', theme);
-            iframe.src = url.toString();
-            appliedTheme = theme;
-          }
+          iframe.contentWindow && iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: theme } } },
+            'https://giscus.app'
+          );
         } catch (e) {}
-      }
+
+        if (url.searchParams.get('theme') !== theme) {
+          url.searchParams.set('theme', theme);
+          iframe.style.transition = 'opacity 0.22s ease';
+          iframe.style.opacity = '0.35';
+          iframe.addEventListener(
+            'load',
+            function () {
+              iframe.style.opacity = '1';
+            },
+            { once: true }
+          );
+          iframe.src = url.toString();
+        }
+        lastAppliedTheme = theme;
+      } catch (e) {}
     }
 
     var initialTheme = currentGiscusTheme();
-    appliedTheme = initialTheme;
+    lastAppliedTheme = initialTheme;
 
     var script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
@@ -82,40 +86,29 @@ const { slug, heading = '评论' } = Astro.props;
     script.setAttribute('data-lang', 'zh-CN');
     container.appendChild(script);
 
-    // Sync immediately once Giscus announces readiness via postMessage
-    window.addEventListener('message', function (event) {
-      if (event.origin !== GISCUS_ORIGIN) return;
-      if (!event.data || typeof event.data !== 'object' || !event.data.giscus) return;
-      giscusReady = true;
-      var desired = currentGiscusTheme();
-      if (appliedTheme !== desired) {
-        applyThemeToIframe(true);
-      } else {
-        var iframe = container.querySelector('iframe.giscus-frame');
-        if (iframe) iframe.style.colorScheme = isDarkMode() ? 'only dark' : 'only light';
-      }
-    });
-
-    function scheduleSync() {
-      applyThemeToIframe(true);
-      // Re-sync after View Transition completes so cross-origin iframe always repaints cleanly
-      setTimeout(function () {
-        applyThemeToIframe(true);
-      }, 240);
-    }
-
-    window.addEventListener('lumidouce:visualchange', scheduleSync);
+    // Watch for theme changes on <html> AND custom event
+    window.addEventListener('lumidouce:visualchange', syncGiscusTheme);
 
     if (typeof MutationObserver !== 'undefined') {
-      var mo = new MutationObserver(function (mutations) {
+      var htmlObserver = new MutationObserver(function (mutations) {
         for (var i = 0; i < mutations.length; i++) {
           if (mutations[i].attributeName === 'data-theme') {
-            scheduleSync();
+            syncGiscusTheme();
             break;
           }
         }
       });
-      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      htmlObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      // Also catch the moment client.js injects iframe.giscus-frame in case user toggled before mount
+      var frameObserver = new MutationObserver(function () {
+        var iframe = container.querySelector('iframe.giscus-frame');
+        if (iframe) {
+          syncGiscusTheme();
+          frameObserver.disconnect();
+        }
+      });
+      frameObserver.observe(container, { childList: true, subtree: true });
     }
   })();
 </script>

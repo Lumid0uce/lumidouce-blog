@@ -96,12 +96,18 @@ html[data-theme="dark"] {
   forced-color-adjust: none;
 }
 
-/* Override giscus default.css color-scheme so iframe never falls back to OS theme */
+/* Match Giscus shell seamlessly to light (#fff) and catppuccin_mocha (#1e1e2e) */
+.giscus-shell {
+  background-color: #ffffff;
+}
+html[data-theme="dark"] .giscus-shell {
+  background-color: #1e1e2e;
+}
 html[data-theme="light"] .giscus-frame {
-  color-scheme: only light !important;
+  color-scheme: light !important;
 }
 html[data-theme="dark"] .giscus-frame {
-  color-scheme: only dark !important;
+  color-scheme: dark !important;
 }
 
 .mobile-nav-backdrop {
