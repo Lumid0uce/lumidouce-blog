@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  activeNav?: 'home' | 'posts' | 'moments' | 'projects';
+}
+
+const { activeNav = 'home' } = Astro.props;
+
+const [posts, moments, projects] = await Promise.all([
+  getCollection('posts', ({ data }) => !data.draft),
+  getCollection('moments'),
+  getCollection('projects'),
+]);
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const navItems = [
+  { id: 'home', href: '/', cn: '首页', count: null },
+  { id: 'posts', href: '/posts', cn: '手记', count: pad(posts.length) },
+  { id: 'moments', href: '/moments', cn: '说说', count: pad(moments.length) },
+  { id: 'projects', href: '/projects', cn: '项目', count: pad(projects.length) },
+] as const;
+---
+
+<header class="sticky top-0 z-40 h-16 border-b hairline surface-glass">
+  <div class="max-w-[1360px] mx-auto h-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 relative">
+    <!-- Refined Art-Lettering Brand Mark -->
+    <a href="/" class="flex items-center gap-2.5 group shrink-0">
+      <span class="ink-gold text-sm transition-transform duration-500 group-hover:rotate-45">✦</span>
+      <span class="font-alt-display text-xl sm:text-[22px] tracking-[0.04em]">
+        Lumi<span class="font-display italic ink-accent">douce</span>
+      </span>
+    </a>
+
+    <!-- Navigation with Silky Sliding Gradient Rail -->
+    <nav class="nav-track h-full flex items-center gap-4 sm:gap-8 overflow-visible" data-nav-track>
+      {navItems.map((item) => {
+        const isActive = activeNav === item.id;
+        return (
+          <a
+            href={item.href}
+            data-nav-item
+            data-nav-active={isActive ? 'true' : 'false'}
+            class:list={[
+              'h-full inline-flex items-center gap-1 text-xs sm:text-[13.5px] whitespace-nowrap transition-opacity duration-200',
+              isActive ? 'opacity-100 font-medium' : 'opacity-60 hover:opacity-100',
+            ]}
+          >
+            <span class="tracking-wide">{item.cn}</span>
+            {item.count && (
+              <sup class="font-mono-ui text-[10px] opacity-60">{item.count}</sup>
+            )}
+          </a>
+        );
+      })}
+      <span class="nav-rail" aria-hidden="true"></span>
+    </nav>
+
+    <!-- Unified Soft Glass Controls -->
+    <div class="flex items-center gap-2 shrink-0 text-xs">
+      <!-- Reading Shelf Dropdown -->
+      <div class="relative">
+        <button
+          type="button"
+          id="shelf-toggle-btn"
+          class="silk-btn px-3 py-1.5 text-xs"
+          title="我的阅读夹"
+        >
+          <span class="hidden sm:inline">阅读夹</span>
+          <span class="sm:hidden">★</span>
+          <span data-shelf-count class="font-mono-ui text-[11px] ink-accent font-semibold">00</span>
+        </button>
+
+        <div
+          id="shelf-panel"
+          class="hidden absolute right-0 top-[calc(100%+10px)] w-80 max-w-[88vw] silk-panel p-4 z-50"
+        >
+          <div class="flex items-center justify-between pb-2.5 mb-2 border-b hairline">
+            <span class="font-cn-display text-sm font-bold flex items-center gap-1.5">
+              <span class="ink-gold text-xs">✦</span> 阅读夹
+            </span>
+            <span class="font-mono-ui text-[10px] ink-muted">SAVED LOCALLY</span>
+          </div>
+          <div id="shelf-items" class="max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <button
+        type="button"
+        onclick="window.__openSearch && window.__openSearch()"
+        class="silk-btn px-3 py-1.5 text-xs"
+        title="站内检索 (⌘K)"
+      >
+        <span class="hidden sm:inline">搜索</span>
+        <span class="font-mono-ui text-[11px] ink-muted">⌘K</span>
+      </button>
+
+      <!-- Day / Night Diagonal Light-Sweep -->
+      <button
+        type="button"
+        onclick="window.__toggleLumidouceTheme && window.__toggleLumidouceTheme()"
+        class="silk-btn px-3.5 py-1.5 text-xs"
+        title="对角柔光切换晨星 / 星穹夜幕"
+      >
+        <span class="ink-gold text-[11px]">✦</span>
+        <span data-theme-label>晨星</span>
+      </button>
+    </div>
+  </div>
+</header>

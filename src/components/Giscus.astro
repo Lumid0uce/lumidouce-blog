@@ -1,0 +1,57 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<section class="mt-20 pt-12 border-t hairline" data-giscus-slug={slug}>
+  <div class="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+    <div class="flex items-baseline gap-2.5">
+      <span class="ink-accent text-xs">✦</span>
+      <h3 class="font-cn-display text-2xl font-bold tracking-tight">讨论</h3>
+      <span class="font-mono-ui text-[11px] ink-muted tracking-wider">GISCUS · GITHUB DISCUSSIONS</span>
+    </div>
+    <span class="font-mono-ui text-[11px] ink-muted">亮暗自动同步</span>
+  </div>
+
+  <div id="giscus-container" class="min-h-[160px]"></div>
+</section>
+
+<script is:inline>
+  (function () {
+    var container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    function currentGiscusTheme() {
+      return document.documentElement.dataset.theme === 'dark' ? 'transparent_dark' : 'light';
+    }
+
+    var script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', 'Lumid0uce/lumidouce-blog');
+    script.setAttribute('data-repo-id', 'R_kgDOWmE2AQ');
+    script.setAttribute('data-category', 'Announcements');
+    script.setAttribute('data-category-id', 'DIC_kwDOWmE2Ac4DOpxv');
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', currentGiscusTheme());
+    script.setAttribute('data-lang', 'zh-CN');
+    script.setAttribute('data-loading', 'lazy');
+    container.appendChild(script);
+
+    window.addEventListener('lumidouce:visualchange', function () {
+      var iframe = document.querySelector('iframe.giscus-frame');
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: currentGiscusTheme() } } },
+        'https://giscus.app'
+      );
+    });
+  })();
+</script>

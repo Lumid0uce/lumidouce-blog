@@ -1,0 +1,67 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/italiana/400.css';
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/600.css';
+import '@fontsource/noto-serif-sc/700.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'posts' | 'moments' | 'projects';
+}
+
+const {
+  title = 'Lumidouce — 柔灯手记',
+  description = 'lumidouce.net · 二次元艺术字个人主页、手记、说说与作品索引。',
+  activeNav = 'home',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Lumidouce RSS" href="/rss.xml" />
+    <title>{title}</title>
+
+    <!-- Zero-flash hydration before first paint -->
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('lumidouce:theme') || 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Ethereal Silky Cross-Page Veil -->
+    <div id="page-veil" class="page-veil" aria-hidden="true">
+      <span class="page-veil-star">✦ · ✦</span>
+      <span id="page-veil-word" class="page-veil-word">Lumidouce</span>
+    </div>
+
+    <Navbar activeNav={activeNav} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

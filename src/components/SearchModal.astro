@@ -1,0 +1,145 @@
+<div
+  id="search-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center pt-[14vh] px-4 bg-black/35 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内搜索"
+>
+  <div id="search-sheet" class="w-full max-w-2xl silk-panel overflow-hidden">
+    <div class="flex items-center gap-3 px-5 py-4 border-b hairline">
+      <span class="ink-accent text-xs">✦</span>
+      <input
+        id="search-input"
+        type="text"
+        autocomplete="off"
+        placeholder="搜索文章、说说或项目（如：排版、Cloudflare、Obsidian）..."
+        class="w-full bg-transparent text-sm focus:outline-none"
+      />
+      <button
+        type="button"
+        id="search-close-btn"
+        class="silk-btn px-2.5 py-1 font-mono-ui text-[10px]"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="search-results" class="max-h-[52vh] overflow-y-auto divide-y hairline"></div>
+
+    <div class="px-5 py-2.5 border-t hairline surface-subtle flex items-center justify-between font-mono-ui text-[11px] ink-muted">
+      <span>STATIC INDEX · PAGEFIND READY</span>
+      <span>CLICK TO OPEN</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var modal = document.getElementById('search-modal');
+    var sheet = document.getElementById('search-sheet');
+    var input = document.getElementById('search-input');
+    var resultsEl = document.getElementById('search-results');
+    var closeBtn = document.getElementById('search-close-btn');
+    var cache = null;
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadIndex() {
+      if (cache) return cache;
+      try {
+        var res = await fetch('/search.json');
+        cache = await res.json();
+      } catch (e) {
+        cache = [];
+      }
+      return cache;
+    }
+
+    async function renderResults() {
+      var list = await loadIndex();
+      var q = (input.value || '').trim().toLowerCase();
+      var matched = list.filter(function (item) {
+        if (!q) return true;
+        return (item.title + ' ' + item.subtitle + ' ' + item.summary + ' ' + item.tags.join(' ')).toLowerCase().includes(q);
+      });
+
+      if (!matched.length) {
+        resultsEl.innerHTML =
+          '<div class="px-5 py-10 text-center font-mono-ui text-xs ink-muted">没有找到与 “' +
+          escapeHtml(q) +
+          '” 匹配的记录</div>';
+        return;
+      }
+
+      resultsEl.innerHTML = matched
+        .slice(0, 12)
+        .map(function (item) {
+          return (
+            '<a href="' +
+            escapeHtml(item.url) +
+            '" class="block px-5 py-3.5 hover:bg-[var(--accent-soft)] transition-colors">' +
+            '<div class="flex items-baseline justify-between gap-4">' +
+            '<span class="text-sm font-medium truncate">' +
+            escapeHtml(item.title) +
+            '</span>' +
+            '<span class="font-mono-ui text-[11px] ink-muted shrink-0">' +
+            escapeHtml(item.kind) +
+            ' · ' +
+            escapeHtml(item.date) +
+            '</span>' +
+            '</div>' +
+            '<p class="text-xs ink-muted line-clamp-1 mt-1">' +
+            escapeHtml(item.summary) +
+            '</p>' +
+            '</a>'
+          );
+        })
+        .join('');
+    }
+
+    function openSearch() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.value = '';
+      renderResults();
+      if (window.__playCue) window.__playCue('press');
+      if (sheet) {
+        sheet.animate(
+          [{ opacity: 0, transform: 'translateY(14px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+          { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
+      setTimeout(function () {
+        input.focus();
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    window.__openSearch = openSearch;
+
+    input && input.addEventListener('input', renderResults);
+    closeBtn && closeBtn.addEventListener('click', closeSearch);
+    modal &&
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeSearch();
+      });
+    window.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeSearch();
+      }
+    });
+  })();
+</script>

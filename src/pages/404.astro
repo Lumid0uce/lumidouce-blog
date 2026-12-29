@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AmbientMotes from '../components/AmbientMotes.astro';
+---
+
+<BaseLayout title="404 — 页面未找到 · Lumidouce">
+  <section class="relative min-h-[calc(100svh-12rem)] flex items-center justify-center px-5 hero-mist overflow-hidden">
+    <AmbientMotes />
+    <div class="relative z-10 text-center max-w-lg anim-rise">
+      <div class="font-mono-ui text-xs tracking-[0.22em] ink-accent mb-3">✦ PAGE NOT FOUND</div>
+      <h1 class="font-display italic text-[clamp(5rem,14vw,9.5rem)] leading-none ink-main mb-4">404</h1>
+      <p class="font-cn-display text-lg ink-soft mb-8">这页星光似乎迷路了，回到首页继续浏览吧。</p>
+      <div class="flex items-center justify-center gap-3 text-xs">
+        <a href="/" class="silk-btn silk-btn-primary px-5 py-2.5 font-medium">返回首页</a>
+        <a href="/posts" class="silk-btn px-5 py-2.5">浏览手记</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

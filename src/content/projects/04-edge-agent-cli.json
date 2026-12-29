@@ -1,0 +1,12 @@
+{
+  "order": 4,
+  "code": "P—04",
+  "name": "edge-agent-cli",
+  "domain": "github.com/Lumid0uce",
+  "url": "https://github.com/Lumid0uce/edge-agent-cli",
+  "status": "ONLINE",
+  "category": "Agent Tooling",
+  "summary": "面向 AI Agent 的语义化 Microsoft Edge 控制工具，结合 Playwright CLI 与 DSH Skill。",
+  "stack": ["TypeScript", "Playwright", "CLI"],
+  "accent": "#8d96eb"
+}

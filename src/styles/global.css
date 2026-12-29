@@ -1,0 +1,565 @@
+@import "tailwindcss";
+
+/* ============== Unified Silky Physics & Layout Constants ============== */
+:root {
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-pill: 9999px;
+}
+
+/* ============== Luminous Anime Rose-Pink Palette (Extracted from Reference · Clean & Airy) ============== */
+:root,
+html[data-theme="light"] {
+  --bg: #fbf7fa;
+  --bg-2: #f4ebf1;
+  --glass: rgba(255, 252, 254, 0.76);
+  --glass-strong: rgba(255, 252, 254, 0.92);
+  --glass-hover: rgba(255, 255, 255, 0.96);
+  --ink: #271d2e;
+  --ink-soft: #52435c;
+  --muted: #8c7a97;
+  --line: rgba(116, 62, 108, 0.10);
+  --line-hover: rgba(224, 82, 143, 0.34);
+  --accent: #e0528f;          /* Luminous Cyrene Rose-Pink */
+  --accent-2: #f294be;        /* Soft Sakura-Blush Highlight */
+  --accent-sky: #8d96eb;      /* Faint Periwinkle Harmony */
+  --gold: #d4ae64;            /* Delicate Starlight Gold */
+  --accent-ink: #fffbfe;
+  --accent-soft: rgba(224, 82, 143, 0.09);
+  --shadow-soft: 0 14px 36px -14px rgba(132, 54, 98, 0.12);
+  --shadow-float: 0 22px 54px -16px rgba(132, 54, 98, 0.18);
+  --veil-bg: #f8eff5;
+  --veil-ink: #9d3262;
+  --aura-a: rgba(240, 118, 172, 0.16);
+  --aura-b: rgba(154, 166, 246, 0.12);
+  --aura-c: rgba(248, 224, 176, 0.15);
+  --code-bg: #1a1426;
+  --code-fg: #f5eef7;
+
+  --font-display: "Instrument Serif", "Italiana", Georgia, serif;
+  --font-alt-display: "Italiana", "Instrument Serif", Georgia, serif;
+  --font-cn-display: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html[data-theme="dark"] {
+  --bg: #131021;
+  --bg-2: #1d1831;
+  --glass: rgba(30, 24, 52, 0.74);
+  --glass-strong: rgba(26, 21, 46, 0.90);
+  --glass-hover: rgba(41, 33, 70, 0.88);
+  --ink: #faf3f8;
+  --ink-soft: #d9c9d8;
+  --muted: #9a87a4;
+  --line: rgba(248, 206, 232, 0.11);
+  --line-hover: rgba(255, 148, 194, 0.38);
+  --accent: #ff94c2;          /* Glowing Starlight Sakura-Pink */
+  --accent-2: #f5b4d6;        /* Soft Pastel Rose */
+  --accent-sky: #a9b5ff;      /* Moonlit Periwinkle */
+  --gold: #f4d896;            /* Champagne Starlight Gold */
+  --accent-ink: #171024;
+  --accent-soft: rgba(255, 148, 194, 0.12);
+  --shadow-soft: 0 16px 42px -12px rgba(6, 3, 16, 0.62);
+  --shadow-float: 0 24px 60px -14px rgba(6, 3, 16, 0.78);
+  --veil-bg: #18132a;
+  --veil-ink: #ffbad9;
+  --aura-a: rgba(255, 126, 184, 0.19);
+  --aura-b: rgba(132, 144, 242, 0.17);
+  --aura-c: rgba(244, 216, 150, 0.09);
+  --code-bg: #19142b;
+  --code-fg: #f5eef7;
+
+  --font-display: "Instrument Serif", "Italiana", Georgia, serif;
+  --font-alt-display: "Italiana", "Instrument Serif", Georgia, serif;
+  --font-cn-display: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============== Base & Semantic Utilities ============== */
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.font-display { font-family: var(--font-display); }
+.font-alt-display { font-family: var(--font-alt-display); }
+.font-cn-display { font-family: var(--font-cn-display); }
+.font-mono-ui { font-family: var(--font-mono); }
+
+.surface-bg { background-color: var(--bg); }
+.surface-subtle { background-color: var(--bg-2); }
+.surface-glass {
+  background-color: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.ink-main { color: var(--ink); }
+.ink-soft { color: var(--ink-soft); }
+.ink-muted { color: var(--muted); }
+.ink-accent { color: var(--accent); }
+.ink-gold { color: var(--gold); }
+.accent-fill { background-color: var(--accent); color: var(--accent-ink); }
+.accent-soft-fill { background-color: var(--accent-soft); }
+.hairline { border-color: var(--line); }
+
+/* ============== Silky Diagonal Light-Sweep Theme Switch ============== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.62s;
+  animation-timing-function: var(--ease-sweep);
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation-name: lm-silk-sweep;
+}
+
+html[data-flip="back"]::view-transition-new(root) {
+  animation-name: lm-silk-back;
+}
+
+@keyframes lm-silk-sweep {
+  from { clip-path: polygon(104% 0, 126% 0, 100% 100%, 100% 100%); }
+  to   { clip-path: polygon(-24% 0, 126% 0, 100% 100%, -24% 100%); }
+}
+
+@keyframes lm-silk-back {
+  from { clip-path: polygon(-26% 0, 0 0, 0 100%, -26% 100%); }
+  to   { clip-path: polygon(-26% 0, 124% 0, 124% 100%, -26% 100%); }
+}
+
+/* ============== Silky Ethereal Cross-Page Veil Transition ============== */
+.page-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background-color: var(--veil-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  opacity: 0;
+  transform: scale(1.015);
+  will-change: opacity, transform;
+}
+
+.page-veil-word {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  letter-spacing: 0.08em;
+  color: var(--veil-ink);
+}
+
+.page-veil-star {
+  color: var(--accent);
+  font-size: 0.95rem;
+  letter-spacing: 0.35em;
+}
+
+/* ============== Unified Soft Glass Surfaces & Silky Controls ============== */
+.silk-panel {
+  background-color: var(--glass-strong);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+}
+
+.silk-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background-color: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.36s var(--ease-silk),
+    background-color 0.26s var(--ease-silk),
+    border-color 0.26s var(--ease-silk),
+    box-shadow 0.36s var(--ease-silk),
+    color 0.22s ease;
+}
+
+.silk-btn.hidden {
+  display: none;
+}
+
+.silk-btn:hover {
+  background-color: var(--glass-hover);
+  border-color: var(--line-hover);
+  transform: translateY(-1.5px);
+  box-shadow: var(--shadow-soft);
+}
+
+.silk-btn:active {
+  transform: translateY(0) scale(0.975);
+}
+
+.silk-btn-primary {
+  background: linear-gradient(115deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.silk-btn-primary:hover {
+  background: linear-gradient(115deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: var(--accent-ink);
+  opacity: 0.94;
+  box-shadow: 0 12px 28px -10px var(--accent);
+}
+
+/* ============== Continuous Sliding Navbar Silk Rail ============== */
+.nav-track {
+  position: relative;
+}
+
+.nav-rail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 9999px;
+  width: var(--rail-w, 0px);
+  transform: translateX(var(--rail-x, 0px));
+  background: linear-gradient(90deg, var(--accent), var(--accent-sky));
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.44s var(--ease-silk),
+    width 0.38s var(--ease-silk),
+    opacity 0.26s ease;
+}
+
+.nav-rail.ready {
+  opacity: 1;
+}
+
+/* ============== Monumental Sculptural Art Typography ============== */
+.hero-art-wordmark {
+  font-family: "Italiana", "Instrument Serif", Georgia, serif;
+  font-size: clamp(4.1rem, 11.4vw, 10.4rem);
+  line-height: 0.90;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.hero-art-wordmark .italic-accent {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  color: var(--accent);
+  letter-spacing: -0.015em;
+  padding-right: 0.06em;
+}
+
+.glyph {
+  display: inline-block;
+  transform-origin: bottom center;
+  animation: lm-glyph-float 0.86s var(--ease-silk) calc(var(--i, 0) * 44ms) both;
+}
+
+@keyframes lm-glyph-float {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes lm-soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-rise    { animation: lm-soft-rise 0.72s var(--ease-silk) both; }
+.anim-rise-d1 { animation: lm-soft-rise 0.72s var(--ease-silk) 0.12s both; }
+.anim-rise-d2 { animation: lm-soft-rise 0.72s var(--ease-silk) 0.22s both; }
+.anim-rise-d3 { animation: lm-soft-rise 0.72s var(--ease-silk) 0.32s both; }
+
+/* Luminous Sakura-Pink & Faint Periwinkle Dreamscape Mist */
+.hero-mist {
+  background:
+    radial-gradient(50% 60% at var(--mx, 68%) var(--my, 36%), var(--aura-a) 0%, transparent 72%),
+    radial-gradient(44% 54% at 22% 72%, var(--aura-b) 0%, transparent 72%),
+    radial-gradient(38% 44% at 78% 76%, var(--aura-c) 0%, transparent 70%);
+}
+
+/* Scroll-Triggered Silky Reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.76s var(--ease-silk), transform 0.76s var(--ease-silk);
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============== Gliding Glassmorphic Focus Cushion ============== */
+.focus-list {
+  position: relative;
+}
+
+.focus-rail {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 0;
+  height: var(--rail-h, 0px);
+  transform: translateY(var(--rail-y, 0px));
+  background-color: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line-hover);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 0.44s var(--ease-silk),
+    height 0.36s var(--ease-silk),
+    opacity 0.28s ease;
+}
+
+.focus-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16%;
+  bottom: 16%;
+  width: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-sky));
+}
+
+.focus-rail.active {
+  opacity: 1;
+}
+
+.essay-row {
+  position: relative;
+  z-index: 1;
+}
+
+.essay-row-inner {
+  transition: transform 0.38s var(--ease-silk);
+}
+
+.essay-row:hover .essay-row-inner,
+.essay-row:focus-visible .essay-row-inner {
+  transform: translateX(8px);
+}
+
+.essay-arrow {
+  display: inline-block;
+  transition: transform 0.34s var(--ease-silk), color 0.24s ease;
+}
+
+.essay-row:hover .essay-arrow {
+  transform: translate(3px, -3px);
+  color: var(--accent);
+}
+
+/* ============== Starlight Divider ============== */
+.star-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--accent);
+  opacity: 0.72;
+  letter-spacing: 0.45em;
+}
+.star-divider::before,
+.star-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+/* ============== Silky Vernier Reading Dial ============== */
+.read-dial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.read-dial-slat {
+  display: block;
+  height: 1.5px;
+  border-radius: 999px;
+  width: var(--slat-w, 10px);
+  background-color: var(--muted);
+  opacity: var(--slat-o, 0.32);
+  transition:
+    width 0.28s var(--ease-silk),
+    background-color 0.22s ease,
+    opacity 0.22s ease,
+    transform 0.28s var(--ease-silk);
+}
+
+.read-dial-slat.is-current {
+  background-color: var(--accent);
+  opacity: 1;
+  transform: scaleY(1.8);
+}
+
+.read-dial-scrubber {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ns-resize;
+  writing-mode: vertical-lr;
+}
+
+/* ============== Long-Form Essay Reading Prose ============== */
+.prose-lumidouce {
+  font-size: var(--prose-size, 17px);
+  line-height: 1.98;
+  color: var(--ink-soft);
+  letter-spacing: 0.014em;
+  transition: font-size 0.26s var(--ease-silk);
+}
+.prose-lumidouce p { margin-bottom: 1.45rem; }
+.prose-lumidouce strong { color: var(--ink); font-weight: 600; }
+.prose-lumidouce h2 {
+  font-family: var(--font-cn-display);
+  font-size: 1.44em;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 2.8rem;
+  margin-bottom: 1rem;
+  scroll-margin-top: 5.5rem;
+}
+.prose-lumidouce h3 {
+  font-family: var(--font-cn-display);
+  font-size: 1.15em;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 5.5rem;
+}
+.prose-lumidouce blockquote {
+  border-left: 2.5px solid var(--accent);
+  background-color: var(--accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 0.9rem 1.35rem;
+  margin: 1.8rem 0;
+  color: var(--ink);
+  font-family: var(--font-cn-display);
+  font-size: 1.03em;
+}
+.prose-lumidouce ul,
+.prose-lumidouce ol {
+  margin: 0 0 1.45rem 0;
+  padding-left: 1.4rem;
+}
+.prose-lumidouce ul { list-style: disc; }
+.prose-lumidouce ol { list-style: decimal; }
+.prose-lumidouce li { margin-bottom: 0.55rem; }
+.prose-lumidouce pre {
+  background-color: var(--glass-strong) !important;
+  color: var(--ink) !important;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.72;
+  margin: 1.6rem 0;
+}
+html[data-theme="dark"] .prose-lumidouce pre {
+  background-color: var(--code-bg) !important;
+  color: var(--code-fg) !important;
+}
+html[data-theme="dark"] .prose-lumidouce pre span {
+  color: var(--shiki-dark, var(--code-fg)) !important;
+}
+.prose-lumidouce :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--accent-soft);
+  border-radius: 5px;
+  color: var(--ink);
+  padding: 0.14rem 0.44rem;
+}
+.prose-lumidouce a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

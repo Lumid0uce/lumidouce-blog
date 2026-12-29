@@ -1,0 +1,12 @@
+{
+  "order": 5,
+  "code": "P—05",
+  "name": "Flight Edge",
+  "domain": "flight.lumidouce.net",
+  "url": "https://flight.lumidouce.net",
+  "status": "ONLINE",
+  "category": "Edge Service",
+  "summary": "部署在 Cloudflare Workers 全球边缘节点上的个人轻量应用服务。",
+  "stack": ["Cloudflare Workers", "Edge"],
+  "accent": "#d4ae64"
+}

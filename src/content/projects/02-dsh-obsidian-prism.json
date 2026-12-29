@@ -1,0 +1,12 @@
+{
+  "order": 2,
+  "code": "P—02",
+  "name": "dsh-obsidian-prism",
+  "domain": "github.com/Lumid0uce",
+  "url": "https://github.com/Lumid0uce/dsh-obsidian-prism",
+  "status": "ONLINE",
+  "category": "UI & Motion",
+  "summary": "Prism Optical UI & Motion Suite for DeepSeek Harness (DSH) — 4 套光学主题、9 品牌推理强度滑块与 WebGL2 物理流体容器。",
+  "stack": ["TypeScript", "WebGL2", "UI / Motion"],
+  "accent": "#e0528f"
+}

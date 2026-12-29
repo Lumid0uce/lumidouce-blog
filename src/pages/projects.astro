@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="项目与子站 — Lumidouce" activeNav="projects">
+  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-20">
+    <div class="pb-10 border-b hairline mb-2 anim-rise">
+      <div class="flex items-center gap-2 font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-2">
+        <span class="ink-accent">✦</span>
+        <span>DIRECTORY · {String(projects.length).padStart(2, '0')} WORKS</span>
+      </div>
+      <h1 class="font-display italic text-[clamp(3rem,7vw,5.6rem)] leading-[0.92] tracking-tight">
+        Works
+      </h1>
+      <p class="font-cn-display text-lg ink-muted mt-2">个人公开作品、子域名服务与常用工具索引</p>
+    </div>
+
+    <div class="focus-list" data-focus-list>
+      <div class="focus-rail" aria-hidden="true"></div>
+      {projects.map((p) => (
+        <a
+          href={p.data.url}
+          target={p.data.url.startsWith('http') ? '_blank' : undefined}
+          rel={p.data.url.startsWith('http') ? 'noreferrer' : undefined}
+          data-focus-row
+          class="essay-row block border-b hairline"
+        >
+          <div class="essay-row-inner px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center">
+            <div class="md:col-span-2 font-mono-ui text-xs ink-muted flex items-center gap-2.5">
+              <span>{p.data.code}</span>
+              <span class:list={[
+                'px-2.5 py-0.5 rounded-full text-[10px]',
+                p.data.status === 'ONLINE' ? 'accent-soft-fill ink-accent font-medium' : 'surface-subtle',
+              ]}>
+                {p.data.status}
+              </span>
+            </div>
+
+            <div class="md:col-span-4">
+              <h2 class="font-display text-3xl sm:text-4xl leading-none tracking-tight mb-1.5">{p.data.name}</h2>
+              <div class="font-mono-ui text-xs ink-muted">{p.data.domain}</div>
+            </div>
+
+            <div class="md:col-span-5">
+              <p class="text-sm ink-soft leading-relaxed mb-3">{p.data.summary}</p>
+              <div class="flex flex-wrap gap-2 font-mono-ui text-[11px] ink-muted">
+                {p.data.stack.map((s) => (
+                  <span class="px-2.5 py-0.5 rounded-full surface-subtle">{s}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="md:col-span-1 flex md:justify-end font-mono-ui text-lg ink-muted">
+              <span class="essay-arrow">↗</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,90 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const rawMoments = (await getCollection('moments'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const moments = await Promise.all(
+  rawMoments.map(async (m) => ({
+    entry: m,
+    Content: (await render(m)).Content,
+  })),
+);
+
+const formatDateTime = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+---
+
+<BaseLayout title="页边说说 — Lumidouce" activeNav="moments">
+  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-20">
+    <div class="pb-10 border-b hairline mb-12 anim-rise">
+      <div class="flex items-center gap-2 font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-2">
+        <span class="ink-accent">✦</span>
+        <span>MARGINALIA · {String(moments.length).padStart(2, '0')} NOTES</span>
+      </div>
+      <h1 class="font-display italic text-[clamp(3rem,7vw,5.6rem)] leading-[0.92] tracking-tight">
+        Marginalia
+      </h1>
+      <p class="font-cn-display text-lg ink-muted mt-2">不必写成完整长文的灵感、折腾与深夜碎片</p>
+    </div>
+
+    <div class="max-w-3xl border-l hairline pl-6 sm:pl-10 space-y-10">
+      {moments.map(({ entry: m, Content }, idx) => (
+        <article class="relative pb-9 border-b hairline" data-reveal>
+          <span class="absolute -left-[28.5px] sm:-left-[44.5px] top-1.5 w-2 h-2 rounded-full accent-fill"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono-ui text-xs ink-muted mb-3">
+            <span>{formatDateTime(m.data.date)}</span>
+            <div class="flex items-center gap-2">
+              {m.data.mood && <span>{m.data.mood}</span>}
+              <span class="px-2.5 py-0.5 rounded-full surface-subtle">#{m.data.tag}</span>
+            </div>
+          </div>
+          <div class="text-base sm:text-[17px] leading-[1.95] ink-soft mb-4 [&_strong]:font-semibold [&_strong]:text-[var(--ink)] [&_em]:italic">
+            <Content />
+          </div>
+          <button
+            type="button"
+            data-like-id={m.id}
+            data-base-count={String(6 + (moments.length - idx) * 2)}
+            class="silk-btn moment-like-btn px-3.5 py-1 font-mono-ui text-xs"
+          >
+            <span class="like-heart">♡</span>
+            <span class="like-num">{6 + (moments.length - idx) * 2}</span>
+          </button>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var key = 'lumidouce:likes';
+      var liked = {};
+      try { liked = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+
+      document.querySelectorAll('.moment-like-btn').forEach(function (btn) {
+        var id = btn.getAttribute('data-like-id');
+        var base = Number(btn.getAttribute('data-base-count') || '0');
+        var heartEl = btn.querySelector('.like-heart');
+        var numEl = btn.querySelector('.like-num');
+
+        function renderBtn() {
+          var isOn = Boolean(liked[id]);
+          if (heartEl) heartEl.textContent = isOn ? '♥' : '♡';
+          btn.classList.toggle('silk-btn-primary', isOn);
+          if (numEl) numEl.textContent = String(base + (isOn ? 1 : 0));
+        }
+
+        btn.addEventListener('click', function () {
+          liked[id] = !liked[id];
+          try { localStorage.setItem(key, JSON.stringify(liked)); } catch (e) {}
+          if (window.__playCue) window.__playCue('confirm');
+          renderBtn();
+        });
+
+        renderBtn();
+      });
+    })();
+  </script>
+</BaseLayout>
