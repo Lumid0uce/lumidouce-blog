@@ -33,6 +33,6 @@ src/content/
 └── projects/   # 项目导航清单
 ```
 
-平时在本地编辑器或 Obsidian 写完，推送到 GitHub 后由 **Cloudflare Workers** 自动构建发布；评论区依托 GitHub Discussions 由 **Giscus** 驱动，点击右上角 **`✦ 晨星 / ✦ 星穹`** 即可在柔和日间与星穹夜幕之间切换。
+平时在本地编辑器或 Obsidian 写完，推送到 GitHub 后由 **Cloudflare Workers** 自动构建发布；评论区依托 GitHub Discussions 由 **Giscus** 驱动，点击右上角 **深色 / 浅色** 即可切换阅读主题。
 
 祝阅读愉快，也祝这里一直有光。

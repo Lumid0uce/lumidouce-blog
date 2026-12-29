@@ -8,38 +8,34 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft))
 const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
 
 const formatDate = (d: Date) =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 ---
 
-<BaseLayout title="手记归档 — Lumidouce" activeNav="posts">
-  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-20">
-    <div class="pb-10 border-b hairline flex flex-col md:flex-row md:items-end justify-between gap-6 anim-rise">
+<BaseLayout title="文章 — Lumidouce" activeNav="posts">
+  <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-14 sm:pt-16 pb-20">
+    <div class="pb-8 border-b hairline flex flex-col sm:flex-row sm:items-end justify-between gap-5 anim-rise">
       <div>
-        <div class="flex items-center gap-2 font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-2">
-          <span class="ink-accent">✦</span>
-          <span>CHRONICLES · {String(posts.length).padStart(2, '0')} ENTRIES</span>
-        </div>
-        <h1 class="font-display italic text-[clamp(3rem,7vw,5.6rem)] leading-[0.92] tracking-tight">
-          Chronicles
-        </h1>
-        <p class="font-cn-display text-lg ink-muted mt-2">全部手记与技术记录</p>
+        <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold tracking-tight">文章</h1>
+        <p class="text-sm ink-muted mt-2">共 {posts.length} 篇记录</p>
       </div>
 
-      <div class="flex flex-wrap gap-2 text-xs" id="tag-filter-bar">
-        <button type="button" data-tag="__all" class="silk-btn silk-btn-primary px-3.5 py-1.5 font-medium">
-          全部 ({posts.length})
-        </button>
-        {allTags.map((tag) => (
-          <button type="button" data-tag={tag} class="silk-btn px-3.5 py-1.5">
-            #{tag}
+      {allTags.length > 0 && (
+        <div class="flex flex-wrap gap-2 text-xs" id="tag-filter-bar">
+          <button type="button" data-tag="__all" class="soft-btn soft-btn-primary px-3 py-1.5 font-medium">
+            全部
           </button>
-        ))}
-      </div>
+          {allTags.map((tag) => (
+            <button type="button" data-tag={tag} class="soft-btn px-3 py-1.5">
+              {tag}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
 
     <div class="focus-list" data-focus-list id="archive-rows">
       <div class="focus-rail" aria-hidden="true"></div>
-      {posts.map((post, i) => {
+      {posts.map((post) => {
         const dateStr = formatDate(post.data.date);
         return (
           <div
@@ -47,34 +43,21 @@ const formatDate = (d: Date) =>
             data-post-tags={post.data.tags.join(',')}
             class="essay-row border-b hairline"
           >
-            <div class="essay-row-inner px-4 sm:px-6 py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center">
-              <div class="md:col-span-2 font-mono-ui text-xs ink-muted flex items-baseline gap-3">
-                <span class="font-display italic text-xl ink-accent">{String(i + 1).padStart(2, '0')}</span>
-                <span>{dateStr}</span>
-              </div>
-              <a href={`/posts/${post.id}`} class="md:col-span-7 block min-w-0">
-                <h2 class="font-cn-display text-xl sm:text-2xl font-semibold tracking-tight mb-1.5">
+            <div class="essay-row-inner px-3 sm:px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <a href={`/posts/${post.id}`} class="min-w-0 flex-1 block">
+                <h2 class="font-cn-serif text-xl font-semibold tracking-tight mb-1.5">
                   {post.data.title}
                 </h2>
                 <p class="text-sm ink-muted leading-relaxed">{post.data.summary}</p>
               </a>
-              <div class="md:col-span-3 flex flex-wrap md:justify-end items-center gap-2 font-mono-ui text-[11px] ink-muted">
-                {post.data.tags.map((t) => (
-                  <span class="px-2.5 py-0.5 rounded-full surface-subtle">#{t}</span>
-                ))}
-                <button
-                  type="button"
-                  data-bookmark-btn
-                  data-bookmark-slug={post.id}
-                  data-bookmark-title={post.data.title}
-                  data-bookmark-date={dateStr}
-                  data-bookmark-url={`/posts/${post.id}`}
-                  class="silk-btn w-8 h-8 text-xs ml-1"
-                  title="收藏"
-                >
-                  <span data-bookmark-icon>☆</span>
-                </button>
-                <a href={`/posts/${post.id}`} class="essay-arrow ml-1">↗</a>
+
+              <div class="flex flex-wrap sm:flex-col sm:items-end gap-1.5 text-xs ink-muted shrink-0">
+                <span class="tabular-nums">{dateStr}</span>
+                <div class="flex items-center gap-2">
+                  {post.data.tags.map((t) => (
+                    <span class="px-2 py-0.5 rounded surface-subtle">{t}</span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -96,7 +79,7 @@ const formatDate = (d: Date) =>
 
         bar.querySelectorAll('button').forEach(function (b) {
           var active = b === btn;
-          b.classList.toggle('silk-btn-primary', active);
+          b.classList.toggle('soft-btn-primary', active);
           b.classList.toggle('font-medium', active);
         });
 
@@ -107,7 +90,6 @@ const formatDate = (d: Date) =>
 
         var rail = list.querySelector('.focus-rail');
         if (rail) rail.classList.remove('active');
-        if (window.__playCue) window.__playCue('switch');
       });
     })();
   </script>

@@ -1,35 +1,29 @@
 <div
   id="search-modal"
-  class="fixed inset-0 z-50 hidden items-start justify-center pt-[14vh] px-4 bg-black/35 backdrop-blur-sm"
+  class="fixed inset-0 z-50 hidden items-start justify-center pt-[14vh] px-4 bg-black/30 backdrop-blur-xs"
   role="dialog"
   aria-modal="true"
   aria-label="站内搜索"
 >
-  <div id="search-sheet" class="w-full max-w-2xl silk-panel overflow-hidden">
+  <div id="search-sheet" class="w-full max-w-xl soft-panel overflow-hidden">
     <div class="flex items-center gap-3 px-5 py-4 border-b hairline">
-      <span class="ink-accent text-xs">✦</span>
       <input
         id="search-input"
         type="text"
         autocomplete="off"
-        placeholder="搜索文章、说说或项目（如：排版、Cloudflare、Obsidian）..."
+        placeholder="搜索文章、说说或项目..."
         class="w-full bg-transparent text-sm focus:outline-none"
       />
       <button
         type="button"
         id="search-close-btn"
-        class="silk-btn px-2.5 py-1 font-mono-ui text-[10px]"
+        class="text-xs ink-muted hover:opacity-100 cursor-pointer shrink-0"
       >
-        ESC
+        关闭
       </button>
     </div>
 
     <div id="search-results" class="max-h-[52vh] overflow-y-auto divide-y hairline"></div>
-
-    <div class="px-5 py-2.5 border-t hairline surface-subtle flex items-center justify-between font-mono-ui text-[11px] ink-muted">
-      <span>STATIC INDEX · PAGEFIND READY</span>
-      <span>CLICK TO OPEN</span>
-    </div>
   </div>
 </div>
 
@@ -41,6 +35,8 @@
     var resultsEl = document.getElementById('search-results');
     var closeBtn = document.getElementById('search-close-btn');
     var cache = null;
+
+    var kindMap = { ESSAY: '文章', NOTE: '说说', WORK: '项目' };
 
     function escapeHtml(s) {
       return String(s)
@@ -71,15 +67,16 @@
 
       if (!matched.length) {
         resultsEl.innerHTML =
-          '<div class="px-5 py-10 text-center font-mono-ui text-xs ink-muted">没有找到与 “' +
+          '<div class="px-5 py-10 text-center text-xs ink-muted">没有找到与 “' +
           escapeHtml(q) +
-          '” 匹配的记录</div>';
+          '” 相关的内容</div>';
         return;
       }
 
       resultsEl.innerHTML = matched
         .slice(0, 12)
         .map(function (item) {
+          var kindLabel = kindMap[item.kind] || item.kind;
           return (
             '<a href="' +
             escapeHtml(item.url) +
@@ -88,10 +85,8 @@
             '<span class="text-sm font-medium truncate">' +
             escapeHtml(item.title) +
             '</span>' +
-            '<span class="font-mono-ui text-[11px] ink-muted shrink-0">' +
-            escapeHtml(item.kind) +
-            ' · ' +
-            escapeHtml(item.date) +
+            '<span class="text-xs ink-muted shrink-0">' +
+            escapeHtml(kindLabel) +
             '</span>' +
             '</div>' +
             '<p class="text-xs ink-muted line-clamp-1 mt-1">' +
@@ -108,11 +103,10 @@
       modal.classList.add('flex');
       input.value = '';
       renderResults();
-      if (window.__playCue) window.__playCue('press');
       if (sheet) {
         sheet.animate(
-          [{ opacity: 0, transform: 'translateY(14px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
-          { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          [{ opacity: 0, transform: 'translateY(10px) scale(0.98)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+          { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
         );
       }
       setTimeout(function () {

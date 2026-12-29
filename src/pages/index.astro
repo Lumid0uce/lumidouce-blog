@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AmbientMotes from '../components/AmbientMotes.astro';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -19,51 +18,23 @@ const moments = await Promise.all(
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order);
 
-const latestPost = posts[0];
-const postUrls = posts.map((p) => `/posts/${p.id}`);
-
 const leftGlyphs = ['L', 'u', 'm', 'i'];
 const rightGlyphs = ['d', 'o', 'u', 'c', 'e'];
 
 const formatDate = (d: Date) =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const formatMomentDate = (d: Date) =>
-  `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 ---
 
 <BaseLayout title="Lumidouce — 柔灯手记" activeNav="home">
-  <!-- ============== PURE LUMINOUS PINK HERO: MONUMENTAL SCULPTURAL ART TYPOGRAPHY ============== -->
-  <section
-    id="hero-stage"
-    class="relative min-h-[calc(100svh-4rem)] flex flex-col justify-between border-b hairline overflow-hidden hero-mist"
-  >
-    <AmbientMotes />
-
-    <!-- Top Delicate Metadata Strip -->
-    <div class="relative z-10 max-w-[1360px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-7 flex items-center justify-between font-mono-ui text-[11px] tracking-[0.18em] ink-muted anim-rise">
-      <div class="flex items-center gap-2.5">
-        <span class="ink-accent">✦</span>
-        <span>ISSUE № {String(posts.length).padStart(2, '0')}</span>
-        <span class="opacity-35">·</span>
-        <span>2026</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="hidden sm:inline">PERSONAL CHRONICLES</span>
-        <span class="opacity-35 hidden sm:inline">·</span>
-        <span>LUMIDOUCE.NET</span>
-      </div>
-    </div>
-
-    <!-- Center Stage: Sculptural Art Typography + Poetic Vertical Songti -->
-    <div class="relative z-10 max-w-[1360px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-        <div class="max-w-3xl">
-          <div class="anim-rise font-display italic text-lg sm:text-xl ink-muted tracking-wide mb-3">
-            Starlight, soft petals &amp; unfinished poems
-          </div>
-
-          <h1 class="hero-art-wordmark select-none mb-7" aria-label="Lumidouce">
+  <div class="max-w-5xl mx-auto px-5 sm:px-8">
+    <!-- ============== CLEAN EDITORIAL HERO: SCULPTURAL ART WORDMARK + HUMAN COPY ============== -->
+    <section class="pt-16 pb-16 sm:pt-24 sm:pb-20 border-b hairline">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div>
+          <h1 class="hero-wordmark select-none mb-5" aria-label="Lumidouce">
             {leftGlyphs.map((ch, idx) => (
               <span class="glyph" style={`--i:${idx}`}>{ch}</span>
             ))}<span class="italic-accent">{rightGlyphs.map((ch, idx) => (
@@ -71,302 +42,131 @@ const formatMomentDate = (d: Date) =>
             ))}</span>
           </h1>
 
-          <p class="anim-rise-d1 font-cn-display text-xl sm:text-2xl font-semibold tracking-wide ink-main mb-3">
+          <p class="anim-rise-d1 font-cn-serif text-lg sm:text-xl font-medium ink-main mb-2.5">
             星光、柔灯与未完的诗篇
           </p>
 
-          <p class="anim-rise-d2 text-sm sm:text-[15px] ink-muted leading-[1.9] max-w-lg mb-8">
-            一处不被打扰的数字角落。记录代码折腾、视觉随想与日常碎片，也把缓慢成形的小作品安放于此。
+          <p class="anim-rise-d2 text-sm sm:text-[15px] ink-muted leading-relaxed max-w-lg">
+            一处安静的个人自留地，记录开发折腾、随想与日常碎片，也收纳自己做过的小项目。
           </p>
+        </div>
 
-          <div class="anim-rise-d3 flex flex-wrap items-center gap-2.5 text-xs">
-            <a href="#essays" class="silk-btn silk-btn-primary px-5 py-2.5 font-medium tracking-wide">
-              <span>浏览手记</span>
-              <span>↓</span>
+        <div class="anim-rise-d2 flex items-center gap-3 text-xs shrink-0">
+          {posts[0] && (
+            <a href={`/posts/${posts[0].id}`} class="soft-btn soft-btn-primary px-4 py-2 font-medium">
+              阅读最新文章
             </a>
-
-            <button
-              type="button"
-              id="random-post-btn"
-              data-post-urls={JSON.stringify(postUrls)}
-              class="silk-btn px-4 py-2.5"
-            >
-              <span>随机挑一篇</span>
-              <span class="opacity-65">↻</span>
-            </button>
-
-            <a href="/moments" class="silk-btn px-4 py-2.5">
-              <span>页边说说</span>
-              <span class="ink-accent">↗</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Delicate Vertical Songti Counterbalance -->
-        <div class="anim-rise-d2 flex lg:flex-col items-center lg:items-end justify-between gap-4 pb-2 shrink-0">
-          <div class="font-cn-display text-xl sm:text-2xl tracking-[0.6em] ink-soft lg:[writing-mode:vertical-rl]">
-            柔燈手記
-          </div>
-          <div class="font-display italic text-base ink-muted tracking-wider">
-            No. 26 · Lumidouce
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Translucent Frosted Status Strip -->
-    <div class="relative z-10 border-t hairline surface-glass anim-rise-d3">
-      <div class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 items-center">
-        <div class="md:col-span-3 py-4 md:pr-6 md:border-r hairline flex items-baseline gap-6 text-xs">
-          <div>
-            <span class="font-display italic text-2xl ink-accent mr-1">{String(posts.length).padStart(2, '0')}</span>
-            <span class="ink-muted">手记</span>
-          </div>
-          <div>
-            <span class="font-display italic text-2xl ink-accent mr-1">{String(moments.length).padStart(2, '0')}</span>
-            <span class="ink-muted">说说</span>
-          </div>
-          <div>
-            <span class="font-display italic text-2xl ink-accent mr-1">{String(projects.length).padStart(2, '0')}</span>
-            <span class="ink-muted">项目</span>
-          </div>
-        </div>
-
-        <div class="md:col-span-6 py-4 md:px-7 md:border-r hairline border-t md:border-t-0 hairline flex items-center justify-between gap-4 min-w-0">
-          <div class="min-w-0">
-            <span class="font-mono-ui text-[10px] tracking-[0.18em] ink-muted block mb-0.5">LATEST CHRONICLE</span>
-            {latestPost && (
-              <a href={`/posts/${latestPost.id}`} class="text-sm font-medium truncate block hover:opacity-75 transition-opacity">
-                {latestPost.data.title}
-              </a>
-            )}
-          </div>
-          {latestPost && (
-            <a href={`/posts/${latestPost.id}`} class="font-mono-ui text-xs ink-accent shrink-0">↗</a>
           )}
-        </div>
-
-        <div class="md:col-span-3 py-4 md:pl-6 border-t md:border-t-0 hairline flex items-center justify-between font-mono-ui text-[11px] ink-muted">
-          <button type="button" onclick="window.__toggleLumidouceSound && window.__toggleLumidouceSound()" class="cursor-pointer hover:opacity-100">
-            <span data-sound-label>轻音 关</span>
-          </button>
-          <a href="#essays" class="hover:opacity-100 inline-flex items-center gap-1.5">
-            <span>EXPLORE</span>
-            <span>↓</span>
+          <a href="/moments" class="soft-btn px-4 py-2">
+            看看说说
           </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============== SECTION 01: ESSAYS WITH SILKY GLIDING GLASS FOCUS CUSHION ============== -->
-  <section id="essays" class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-24" data-reveal>
-    <div class="flex flex-wrap items-end justify-between gap-5 mb-12">
-      <div>
-        <div class="flex items-center gap-2 font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-2">
-          <span class="ink-accent">✦</span>
-          <span>01 · SELECTED CHRONICLES</span>
-        </div>
-        <div class="flex items-baseline gap-3">
-          <h2 class="font-cn-display text-3xl sm:text-4xl font-bold tracking-tight">精选手记</h2>
-          <span class="font-display italic text-xl ink-muted hidden sm:inline">Essays &amp; Notes</span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 text-xs" id="home-essay-filter">
-        <button type="button" data-filter="all" class="silk-btn silk-btn-primary px-4 py-1.5 font-medium">最新</button>
-        <button type="button" data-filter="featured" class="silk-btn px-4 py-1.5">精选</button>
-        <a href="/posts" class="silk-btn px-4 py-1.5">全部归档 ↗</a>
-      </div>
-    </div>
-
-    <div class="focus-list border-t hairline" data-focus-list id="home-essay-list">
-      <div class="focus-rail" aria-hidden="true"></div>
-
-      {posts.map((post, i) => {
-        const num = String(i + 1).padStart(2, '0');
-        const dateStr = formatDate(post.data.date);
-        return (
-          <div
-            data-focus-row
-            data-featured={post.data.featured ? 'true' : 'false'}
-            class="essay-row border-b hairline"
-          >
-            <div class="essay-row-inner px-4 sm:px-6 py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-center">
-              <div class="sm:col-span-1 font-display italic text-2xl ink-accent">
-                {num}
-              </div>
-
-              <a href={`/posts/${post.id}`} class="sm:col-span-8 min-w-0 block">
-                <div class="flex items-center gap-2.5 text-xs ink-muted mb-1">
-                  <span class="font-mono-ui text-[11px] uppercase tracking-wider">{post.data.category}</span>
-                  <span class="opacity-30">·</span>
-                  <span class="font-display italic text-[15px]">{post.data.subtitle}</span>
-                </div>
-                <h3 class="font-cn-display text-xl sm:text-2xl font-semibold leading-snug tracking-tight mb-1.5">
-                  {post.data.title}
-                </h3>
-                <p class="text-xs sm:text-sm ink-muted line-clamp-1">{post.data.summary}</p>
-              </a>
-
-              <div class="sm:col-span-3 flex items-center sm:justify-end gap-3.5 font-mono-ui text-[11px] ink-muted">
-                <div class="sm:text-right">
-                  <div class="ink-main">{dateStr}</div>
-                  <div class="opacity-70 mt-0.5">{post.data.readingTime}</div>
-                </div>
-
-                <button
-                  type="button"
-                  data-bookmark-btn
-                  data-bookmark-slug={post.id}
-                  data-bookmark-title={post.data.title}
-                  data-bookmark-date={dateStr}
-                  data-bookmark-url={`/posts/${post.id}`}
-                  class="silk-btn w-8 h-8 text-xs shrink-0"
-                  title="收藏到阅读夹"
-                  aria-label="收藏文章"
-                >
-                  <span data-bookmark-icon>☆</span>
-                </button>
-
-                <a href={`/posts/${post.id}`} class="essay-arrow text-base px-1" aria-label={`阅读 ${post.data.title}`}>↗</a>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </section>
-
-  <!-- Starlight Hairline Divider -->
-  <div class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
-    <div class="star-divider text-xs">✦ · ✦</div>
-  </div>
-
-  <!-- ============== SECTION 02 & 03: ASYMMETRIC MAGAZINE SPREAD (WORKS + MARGINALIA) ============== -->
-  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-0" data-reveal>
-    <!-- Left 7 Cols: Works -->
-    <div class="lg:col-span-7 lg:pr-12 lg:border-r hairline">
-      <div class="flex items-end justify-between gap-4 mb-10">
-        <div>
-          <div class="font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-1.5">02 · WORKS &amp; NODES</div>
-          <h2 class="font-cn-display text-2xl sm:text-3xl font-bold tracking-tight">项目与子站导航</h2>
-        </div>
-        <a href="/projects" class="silk-btn px-3.5 py-1.5 text-xs">全部作品 ↗</a>
+    <!-- ============== SECTION 1: RECENT ARTICLES WITH SILKY GLIDING FOCUS RAIL ============== -->
+    <section class="py-14 sm:py-16 border-b hairline" data-reveal>
+      <div class="flex items-baseline justify-between gap-4 mb-6">
+        <h2 class="font-cn-serif text-xl sm:text-2xl font-bold tracking-tight">近期文章</h2>
+        <a href="/posts" class="text-xs ink-muted hover:ink-accent transition-colors">
+          全部文章（{posts.length}）
+        </a>
       </div>
 
       <div class="focus-list border-t hairline" data-focus-list>
         <div class="focus-rail" aria-hidden="true"></div>
-        {projects.map((proj) => (
-          <a
-            href={proj.data.url}
-            target={proj.data.url.startsWith('http') ? '_blank' : undefined}
-            rel={proj.data.url.startsWith('http') ? 'noreferrer' : undefined}
-            data-focus-row
-            class="essay-row block border-b hairline"
-          >
-            <div class="essay-row-inner px-4 py-5">
-              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
-                <div class="flex items-baseline gap-3 min-w-0">
-                  <span class="font-mono-ui text-[11px] ink-muted shrink-0">{proj.data.code}</span>
-                  <h3 class="font-display text-2xl sm:text-[26px] leading-none tracking-tight">{proj.data.name}</h3>
-                  <span class="font-mono-ui text-[11px] ink-muted hidden sm:inline">{proj.data.domain}</span>
-                </div>
-                <div class="flex items-center gap-2 font-mono-ui text-[10px] tracking-widest">
-                  <span class:list={[
-                    'px-2.5 py-0.5 rounded-full',
-                    proj.data.status === 'ONLINE' ? 'accent-soft-fill ink-accent font-medium' : 'surface-subtle ink-muted',
-                  ]}>
-                    {proj.data.status}
-                  </span>
-                  <span class="essay-arrow text-xs">↗</span>
+        {posts.map((post) => {
+          const dateStr = formatDate(post.data.date);
+          return (
+            <div data-focus-row class="essay-row border-b hairline">
+              <div class="essay-row-inner px-3 sm:px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <a href={`/posts/${post.id}`} class="min-w-0 flex-1 block">
+                  <h3 class="font-cn-serif text-lg sm:text-xl font-semibold leading-snug mb-1">
+                    {post.data.title}
+                  </h3>
+                  <p class="text-sm ink-muted line-clamp-1">{post.data.summary}</p>
+                </a>
+
+                <div class="flex items-center gap-4 text-xs ink-muted shrink-0">
+                  <span class="tabular-nums">{dateStr}</span>
+                  <button
+                    type="button"
+                    data-bookmark-btn
+                    data-bookmark-slug={post.id}
+                    data-bookmark-title={post.data.title}
+                    data-bookmark-date={dateStr}
+                    data-bookmark-url={`/posts/${post.id}`}
+                    class="px-2 py-1 rounded hover:bg-[var(--bg-2)] transition-colors cursor-pointer"
+                  >
+                    <span data-bookmark-label>收藏</span>
+                  </button>
                 </div>
               </div>
-              <p class="text-xs sm:text-sm ink-muted leading-relaxed sm:pl-11 max-w-xl">
-                {proj.data.summary}
-              </p>
             </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ============== SECTION 2: PROJECTS & MOMENTS TWO-COLUMN SPREAD ============== -->
+    <section class="py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14" data-reveal>
+      <!-- Left: Projects -->
+      <div class="lg:col-span-7">
+        <div class="flex items-baseline justify-between gap-4 mb-6">
+          <h2 class="font-cn-serif text-xl sm:text-2xl font-bold tracking-tight">项目与站点</h2>
+          <a href="/projects" class="text-xs ink-muted hover:ink-accent transition-colors">
+            全部项目（{projects.length}）
           </a>
-        ))}
-      </div>
-    </div>
-
-    <!-- Right 5 Cols: Marginalia (页边说说) -->
-    <div class="lg:col-span-5 lg:pl-12">
-      <div class="flex items-end justify-between gap-4 mb-10">
-        <div>
-          <div class="font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-1.5">03 · MARGINALIA</div>
-          <h2 class="font-cn-display text-2xl sm:text-3xl font-bold tracking-tight">页边说说</h2>
         </div>
-        <a href="/moments" class="silk-btn px-3.5 py-1.5 text-xs">全部碎片 ↗</a>
-      </div>
 
-      <div class="space-y-7 border-l hairline pl-6">
-        {moments.slice(0, 3).map(({ entry: m, Content }) => (
-          <article class="relative">
-            <span class="absolute -left-[28.5px] top-1.5 w-2 h-2 rounded-full accent-fill"></span>
-            <div class="flex items-center justify-between font-mono-ui text-[11px] ink-muted mb-1.5">
-              <span>{formatMomentDate(m.data.date)}</span>
-              <span class="px-2 py-0.5 rounded-full surface-subtle">#{m.data.tag}</span>
-            </div>
-            <div class="text-sm sm:text-[15px] leading-[1.88] ink-soft [&_strong]:font-semibold [&_strong]:text-[var(--ink)] [&_em]:italic">
-              <Content />
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div class="mt-9 p-4 rounded-2xl border hairline surface-glass flex items-center justify-between gap-3">
-        <div>
-          <div class="font-mono-ui text-[10px] tracking-[0.18em] ink-muted mb-0.5">MARKDOWN · GIT</div>
-          <div class="text-xs ink-soft">本地笔记写完推送，全球边缘自动更新</div>
+        <div class="focus-list border-t hairline" data-focus-list>
+          <div class="focus-rail" aria-hidden="true"></div>
+          {projects.map((proj) => (
+            <a
+              href={proj.data.url}
+              target={proj.data.url.startsWith('http') ? '_blank' : undefined}
+              rel={proj.data.url.startsWith('http') ? 'noreferrer' : undefined}
+              data-focus-row
+              class="essay-row block border-b hairline"
+            >
+              <div class="essay-row-inner px-3 sm:px-4 py-4">
+                <div class="flex items-baseline justify-between gap-3 mb-1">
+                  <h3 class="text-base font-semibold ink-main">{proj.data.name}</h3>
+                  <span class="text-xs ink-muted truncate">{proj.data.domain}</span>
+                </div>
+                <p class="text-xs sm:text-sm ink-muted leading-relaxed line-clamp-2">
+                  {proj.data.summary}
+                </p>
+              </div>
+            </a>
+          ))}
         </div>
-        <a href="/rss.xml" class="silk-btn px-3.5 py-1.5 text-xs shrink-0">RSS ↗</a>
       </div>
-    </div>
-  </section>
 
-  <script is:inline>
-    (function () {
-      var hero = document.getElementById('hero-stage');
-      if (hero) {
-        hero.addEventListener('pointermove', function (e) {
-          var rect = hero.getBoundingClientRect();
-          hero.style.setProperty('--mx', (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
-          hero.style.setProperty('--my', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
-        });
-      }
+      <!-- Right: Moments -->
+      <div class="lg:col-span-5">
+        <div class="flex items-baseline justify-between gap-4 mb-6">
+          <h2 class="font-cn-serif text-xl sm:text-2xl font-bold tracking-tight">说说</h2>
+          <a href="/moments" class="text-xs ink-muted hover:ink-accent transition-colors">
+            全部说说
+          </a>
+        </div>
 
-      var randBtn = document.getElementById('random-post-btn');
-      if (randBtn) {
-        randBtn.addEventListener('click', function () {
-          try {
-            var urls = JSON.parse(randBtn.getAttribute('data-post-urls') || '[]');
-            if (urls.length) window.location.href = urls[Math.floor(Math.random() * urls.length)];
-          } catch (e) {}
-        });
-      }
-
-      var filterBar = document.getElementById('home-essay-filter');
-      var listEl = document.getElementById('home-essay-list');
-      if (filterBar && listEl) {
-        filterBar.addEventListener('click', function (e) {
-          var btn = e.target.closest('button[data-filter]');
-          if (!btn) return;
-          var mode = btn.getAttribute('data-filter');
-          filterBar.querySelectorAll('button[data-filter]').forEach(function (b) {
-            b.classList.toggle('silk-btn-primary', b === btn);
-            b.classList.toggle('font-medium', b === btn);
-          });
-          listEl.querySelectorAll('[data-focus-row]').forEach(function (row) {
-            var show = mode === 'all' || row.getAttribute('data-featured') === 'true';
-            row.style.display = show ? '' : 'none';
-          });
-          var rail = listEl.querySelector('.focus-rail');
-          if (rail) rail.classList.remove('active');
-          if (window.__playCue) window.__playCue('switch');
-        });
-      }
-    })();
-  </script>
+        <div class="space-y-6 border-l hairline pl-5">
+          {moments.slice(0, 4).map(({ entry: m, Content }) => (
+            <article class="relative">
+              <span class="absolute -left-[24.5px] top-1.5 w-1.5 h-1.5 rounded-full accent-fill"></span>
+              <div class="flex items-center justify-between text-xs ink-muted mb-1.5 tabular-nums">
+                <span>{formatMomentDate(m.data.date)}</span>
+                <span>{m.data.tag}</span>
+              </div>
+              <div class="text-sm leading-[1.85] ink-soft [&_strong]:font-semibold [&_strong]:text-[var(--ink)] [&_em]:italic">
+                <Content />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
 </BaseLayout>

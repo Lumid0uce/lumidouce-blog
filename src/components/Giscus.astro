@@ -5,16 +5,8 @@ interface Props {
 const { slug } = Astro.props;
 ---
 
-<section class="mt-20 pt-12 border-t hairline" data-giscus-slug={slug}>
-  <div class="flex flex-wrap items-baseline justify-between gap-4 mb-8">
-    <div class="flex items-baseline gap-2.5">
-      <span class="ink-accent text-xs">✦</span>
-      <h3 class="font-cn-display text-2xl font-bold tracking-tight">讨论</h3>
-      <span class="font-mono-ui text-[11px] ink-muted tracking-wider">GISCUS · GITHUB DISCUSSIONS</span>
-    </div>
-    <span class="font-mono-ui text-[11px] ink-muted">亮暗自动同步</span>
-  </div>
-
+<section class="mt-20 pt-10 border-t hairline" data-giscus-slug={slug}>
+  <h3 class="font-cn-serif text-xl font-bold tracking-tight mb-6">评论</h3>
   <div id="giscus-container" class="min-h-[160px]"></div>
 </section>
 

@@ -6,17 +6,11 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="项目与子站 — Lumidouce" activeNav="projects">
-  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-20">
-    <div class="pb-10 border-b hairline mb-2 anim-rise">
-      <div class="flex items-center gap-2 font-mono-ui text-[11px] tracking-[0.2em] ink-muted mb-2">
-        <span class="ink-accent">✦</span>
-        <span>DIRECTORY · {String(projects.length).padStart(2, '0')} WORKS</span>
-      </div>
-      <h1 class="font-display italic text-[clamp(3rem,7vw,5.6rem)] leading-[0.92] tracking-tight">
-        Works
-      </h1>
-      <p class="font-cn-display text-lg ink-muted mt-2">个人公开作品、子域名服务与常用工具索引</p>
+<BaseLayout title="项目 — Lumidouce" activeNav="projects">
+  <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-14 sm:pt-16 pb-20">
+    <div class="pb-8 border-b hairline anim-rise">
+      <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold tracking-tight">项目与站点</h1>
+      <p class="text-sm ink-muted mt-2">正在维护的公开作品和个人站点</p>
     </div>
 
     <div class="focus-list" data-focus-list>
@@ -29,33 +23,19 @@ const projects = (await getCollection('projects'))
           data-focus-row
           class="essay-row block border-b hairline"
         >
-          <div class="essay-row-inner px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center">
-            <div class="md:col-span-2 font-mono-ui text-xs ink-muted flex items-center gap-2.5">
-              <span>{p.data.code}</span>
-              <span class:list={[
-                'px-2.5 py-0.5 rounded-full text-[10px]',
-                p.data.status === 'ONLINE' ? 'accent-soft-fill ink-accent font-medium' : 'surface-subtle',
-              ]}>
-                {p.data.status}
-              </span>
-            </div>
-
+          <div class="essay-row-inner px-3 sm:px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start">
             <div class="md:col-span-4">
-              <h2 class="font-display text-3xl sm:text-4xl leading-none tracking-tight mb-1.5">{p.data.name}</h2>
-              <div class="font-mono-ui text-xs ink-muted">{p.data.domain}</div>
+              <h2 class="text-lg font-semibold ink-main mb-1">{p.data.name}</h2>
+              <div class="text-xs ink-muted">{p.data.domain}</div>
             </div>
 
-            <div class="md:col-span-5">
+            <div class="md:col-span-8">
               <p class="text-sm ink-soft leading-relaxed mb-3">{p.data.summary}</p>
-              <div class="flex flex-wrap gap-2 font-mono-ui text-[11px] ink-muted">
+              <div class="flex flex-wrap gap-1.5 text-xs ink-muted">
                 {p.data.stack.map((s) => (
-                  <span class="px-2.5 py-0.5 rounded-full surface-subtle">{s}</span>
+                  <span class="px-2 py-0.5 rounded surface-subtle">{s}</span>
                 ))}
               </div>
-            </div>
-
-            <div class="md:col-span-1 flex md:justify-end font-mono-ui text-lg ink-muted">
-              <span class="essay-arrow">↗</span>
             </div>
           </div>
         </a>

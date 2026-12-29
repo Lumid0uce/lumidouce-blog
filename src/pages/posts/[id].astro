@@ -14,93 +14,73 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth <= 3);
-const dialCount = 26;
+const dialCount = 24;
 
 const formatDate = (d: Date) =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-const dateStr = formatDate(post.data.date);
+  `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMonth() + 1).padStart(2, '0')}-${String(post.data.date.getDate()).padStart(2, '0')}`;
 ---
 
 <BaseLayout title={`${post.data.title} — Lumidouce`} description={post.data.summary} activeNav="posts">
-  <!-- Silky Reading Progress Hairline -->
+  <!-- Clean Hairline Reading Progress -->
   <div class="fixed top-16 left-0 right-0 h-[2px] z-30 pointer-events-none">
-    <div id="read-progress" class="h-full w-0 transition-[width] duration-100" style="background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div>
+    <div id="read-progress" class="h-full accent-fill w-0 transition-[width] duration-100"></div>
   </div>
 
-  <article class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-12 sm:pt-16 pb-20" data-pagefind-body>
-    <!-- Refined Editorial Article Header -->
-    <div class="max-w-[768px] mx-auto mb-12 anim-rise">
-      <div class="flex items-center justify-between font-mono-ui text-xs ink-muted pb-6">
-        <a href="/posts" class="hover:opacity-100 transition-opacity inline-flex items-center gap-1.5">
-          <span>←</span>
-          <span>返回全部手记</span>
-        </a>
-        <span>LUMIDOUCE · CHRONICLE</span>
-      </div>
+  <article class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-20" data-pagefind-body>
+    <!-- Clean Article Header -->
+    <div class="max-w-[720px] mx-auto mb-12 anim-rise">
+      <a href="/posts" class="text-xs ink-muted hover:ink-accent transition-colors inline-block mb-8">
+        ← 返回文章列表
+      </a>
 
-      <div class="border-t hairline pt-8">
-        <div class="flex items-center gap-2.5 mb-3">
-          <span class="px-2.5 py-0.5 rounded-full accent-soft-fill ink-accent font-mono-ui text-[11px] font-medium">
-            {post.data.category}
-          </span>
-          <span class="font-display italic text-base ink-muted">{post.data.subtitle}</span>
-        </div>
+      <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold leading-[1.35] tracking-tight mb-4">
+        {post.data.title}
+      </h1>
 
-        <h1 class="font-cn-display text-3xl sm:text-4xl font-bold leading-[1.32] tracking-tight mb-5">
-          {post.data.title}
-        </h1>
-
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-ui text-xs ink-muted mb-6">
-          <span>Lumidouce</span>
-          <span class="opacity-30">·</span>
-          <span>{dateStr}</span>
-          <span class="opacity-30">·</span>
-          <span>{post.data.readingTime}</span>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs ink-muted mb-6">
+        <span class="tabular-nums">{formatDate(post.data.date)}</span>
+        <span class="opacity-40">·</span>
+        <span>预计阅读 {post.data.readingTime.replace('min', '分钟')}</span>
+        {post.data.tags.length > 0 && (
           <div class="flex flex-wrap gap-1.5 sm:ml-auto">
             {post.data.tags.map((t) => (
-              <span class="px-2.5 py-0.5 rounded-full surface-subtle">#{t}</span>
+              <span class="px-2 py-0.5 rounded surface-subtle">{t}</span>
             ))}
           </div>
-        </div>
+        )}
+      </div>
 
-        <!-- Unified Soft-Glass Reader Actions -->
-        <div class="flex flex-wrap items-center gap-2 pt-4 border-t hairline text-xs">
-          <button
-            type="button"
-            data-bookmark-btn
-            data-bookmark-slug={post.id}
-            data-bookmark-title={post.data.title}
-            data-bookmark-date={dateStr}
-            data-bookmark-url={`/posts/${post.id}`}
-            class="silk-btn px-3.5 py-1.5"
-          >
-            <span data-bookmark-icon>☆</span>
-            <span data-bookmark-label>收藏</span>
-          </button>
+      <div class="flex flex-wrap items-center gap-2 pt-4 border-t hairline text-xs">
+        <button
+          type="button"
+          data-bookmark-btn
+          data-bookmark-slug={post.id}
+          data-bookmark-title={post.data.title}
+          data-bookmark-date={shortDate}
+          data-bookmark-url={`/posts/${post.id}`}
+          class="soft-btn px-3 py-1.5"
+        >
+          <span data-bookmark-label>收藏</span>
+        </button>
 
-          <button type="button" id="copy-link-btn" class="silk-btn px-3.5 py-1.5">
-            <span>复制链接</span>
-          </button>
+        <button type="button" id="copy-link-btn" class="soft-btn px-3 py-1.5">
+          <span>复制链接</span>
+        </button>
 
-          <button type="button" id="font-size-btn" class="silk-btn px-3.5 py-1.5">
-            <span>字号：</span>
-            <span id="font-size-label" class="ink-accent font-medium">中</span>
-          </button>
-
-          <a href="#discussion" class="silk-btn px-3.5 py-1.5">
-            <span>跳至讨论 ↓</span>
-          </a>
-        </div>
+        <button type="button" id="font-size-btn" class="soft-btn px-3 py-1.5">
+          <span>字号：</span>
+          <span id="font-size-label" class="ink-accent font-medium">中</span>
+        </button>
       </div>
     </div>
 
-    <!-- 3-Column Balanced Reading Stage -->
-    <div class="grid grid-cols-1 xl:grid-cols-[210px_minmax(0,768px)_110px] justify-center gap-8 xl:gap-12 items-start">
-      <!-- Left Sticky TOC -->
+    <!-- 3-Column Reading Layout: TOC · Prose · Vernier Dial -->
+    <div class="grid grid-cols-1 xl:grid-cols-[190px_minmax(0,720px)_88px] justify-center gap-8 xl:gap-12 items-start">
       <aside class="hidden xl:block sticky top-28">
         {tocHeadings.length > 0 && (
           <div>
-            <div class="font-mono-ui text-[10px] tracking-[0.2em] ink-muted mb-3">ON THIS PAGE</div>
+            <div class="text-xs font-medium ink-muted mb-3">目录</div>
             <ul class="border-l hairline pl-4 space-y-2.5 text-xs" id="article-toc">
               {tocHeadings.map((h) => (
                 <li style={h.depth === 3 ? 'padding-left:0.65rem;' : ''}>
@@ -118,8 +98,7 @@ const dateStr = formatDate(post.data.date);
         )}
       </aside>
 
-      <!-- Center Reading Column -->
-      <div class="w-full max-w-[768px] mx-auto">
+      <div class="w-full max-w-[720px] mx-auto">
         <div class="prose-lumidouce" id="article-prose">
           <Content />
         </div>
@@ -128,10 +107,10 @@ const dateStr = formatDate(post.data.date);
         </div>
       </div>
 
-      <!-- Right Sticky Silky Vernier Reading Dial -->
+      <!-- Quiet Minimalist Vernier Dial -->
       <aside class="hidden xl:flex flex-col items-end sticky top-28">
-        <div class="font-mono-ui text-[11px] ink-accent font-medium tabular-nums mb-2" id="dial-pct">00%</div>
-        <div class="read-dial" id="read-dial" title="上下拖动标尺平滑浏览文章">
+        <div class="text-[11px] ink-muted tabular-nums mb-2" id="dial-pct">0%</div>
+        <div class="read-dial" id="read-dial" title="上下拖动标尺浏览进度">
           {Array.from({ length: dialCount }).map((_, idx) => (
             <span class="read-dial-slat" data-slat-idx={idx}></span>
           ))}
@@ -148,9 +127,9 @@ const dateStr = formatDate(post.data.date);
         <button
           type="button"
           id="back-top-btn"
-          class="mt-3 font-mono-ui text-[10px] ink-muted hover:opacity-100 cursor-pointer tracking-wider"
+          class="mt-3 text-xs ink-muted hover:ink-accent cursor-pointer transition-colors"
         >
-          TOP ↑
+          回到顶部
         </button>
       </aside>
     </div>
@@ -172,7 +151,7 @@ const dateStr = formatDate(post.data.date);
         var pct = Math.round(ratio * 100);
 
         if (bar) bar.style.width = (ratio * 100).toFixed(1) + '%';
-        if (pctEl) pctEl.textContent = String(pct).padStart(2, '0') + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
         if (scrubber) scrubber.value = String(pct);
 
         var activeFloat = ratio * Math.max(1, slats.length - 1);
@@ -180,7 +159,7 @@ const dateStr = formatDate(post.data.date);
         slats.forEach(function (slat, idx) {
           var dist = Math.abs(idx - activeFloat);
           var boost = Math.exp(-(dist * dist) / 5.5);
-          slat.style.setProperty('--slat-w', (10 + boost * 20).toFixed(1) + 'px');
+          slat.style.setProperty('--slat-w', (10 + boost * 18).toFixed(1) + 'px');
           slat.style.setProperty('--slat-o', (0.24 + boost * 0.76).toFixed(2));
           slat.classList.toggle('is-current', idx === activeIdx);
         });
@@ -220,10 +199,9 @@ const dateStr = formatDate(post.data.date);
           navigator.clipboard && navigator.clipboard.writeText(window.location.href).catch(function () {});
           var span = copyBtn.querySelector('span');
           if (span) {
-            span.textContent = '已复制 ✓';
+            span.textContent = '已复制';
             setTimeout(function () { span.textContent = '复制链接'; }, 1400);
           }
-          if (window.__playCue) window.__playCue('confirm');
         });
       }
 
@@ -236,7 +214,6 @@ const dateStr = formatDate(post.data.date);
           sizeIdx = (sizeIdx + 1) % sizes.length;
           prose.style.setProperty('--prose-size', sizes[sizeIdx].px);
           if (sizeLabel) sizeLabel.textContent = sizes[sizeIdx].label;
-          if (window.__playCue) window.__playCue('switch');
         });
       }
 
