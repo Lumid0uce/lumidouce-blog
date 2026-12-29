@@ -22,9 +22,14 @@ html[data-theme="light"] {
   --line: rgba(96, 58, 88, 0.10);
   --line-hover: rgba(216, 79, 137, 0.28);
   --accent: #d84f89;
+  --accent-sky: #8d96eb;
+  --gold: #d4ae64;
   --accent-ink: #ffffff;
   --accent-soft: rgba(216, 79, 137, 0.08);
-  --hover-fill: rgba(255, 255, 255, 0.85);
+  --hover-fill: rgba(255, 255, 255, 0.86);
+  --aura-a: rgba(240, 118, 172, 0.16);
+  --aura-b: rgba(154, 166, 246, 0.12);
+  --aura-c: rgba(248, 224, 176, 0.14);
   --shadow-soft: 0 8px 28px -12px rgba(96, 46, 76, 0.10);
   --shadow-float: 0 18px 44px -16px rgba(96, 46, 76, 0.16);
   --code-bg: #1a1523;
@@ -49,9 +54,14 @@ html[data-theme="dark"] {
   --line: rgba(244, 210, 232, 0.10);
   --line-hover: rgba(242, 148, 188, 0.32);
   --accent: #f294bc;
+  --accent-sky: #a9b5ff;
+  --gold: #f4d896;
   --accent-ink: #171120;
   --accent-soft: rgba(242, 148, 188, 0.11);
-  --hover-fill: rgba(34, 28, 48, 0.82);
+  --hover-fill: rgba(34, 28, 48, 0.84);
+  --aura-a: rgba(255, 126, 184, 0.19);
+  --aura-b: rgba(132, 144, 242, 0.16);
+  --aura-c: rgba(244, 216, 150, 0.09);
   --shadow-soft: 0 10px 30px -12px rgba(4, 2, 10, 0.50);
   --shadow-float: 0 20px 50px -14px rgba(4, 2, 10, 0.72);
   --code-bg: #181424;
@@ -142,16 +152,38 @@ html[data-flip="back"]::view-transition-new(root) {
   to   { clip-path: polygon(-26% 0, 124% 0, 124% 100%, -26% 100%); }
 }
 
-/* ============== Subtle Cross-Page Fade Veil (Clean, Fast, Zero Text Clutter) ============== */
+/* ============== Silky Ethereal Cross-Page Veil ============== */
 .page-veil {
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
   background-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
   opacity: 0;
-  will-change: opacity;
+  transform: scale(1.012);
+  will-change: opacity, transform;
 }
+
+.page-veil-word {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.page-veil-star {
+  color: var(--accent);
+  font-size: 0.95rem;
+  letter-spacing: 0.35em;
+}
+
+.ink-gold { color: var(--gold); }
 
 /* ============== Unified Matte Controls & Surfaces ============== */
 .soft-panel {
@@ -168,7 +200,7 @@ html[data-flip="back"]::view-transition-new(root) {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: var(--radius-sm);
+  border-radius: 9999px;
   border: 1px solid var(--line);
   background-color: var(--surface);
   color: var(--ink);
@@ -233,10 +265,33 @@ html[data-flip="back"]::view-transition-new(root) {
 /* ============== Sculptural Hero Art Wordmark ============== */
 .hero-wordmark {
   font-family: "Italiana", "Instrument Serif", Georgia, serif;
-  font-size: clamp(3.6rem, 9.5vw, 8.2rem);
-  line-height: 0.92;
+  font-size: clamp(3.9rem, 10.6vw, 9.6rem);
+  line-height: 0.90;
   letter-spacing: -0.03em;
   font-weight: 400;
+}
+
+.hero-mist {
+  background:
+    radial-gradient(50% 60% at var(--mx, 68%) var(--my, 38%), var(--aura-a) 0%, transparent 72%),
+    radial-gradient(44% 54% at 22% 72%, var(--aura-b) 0%, transparent 72%),
+    radial-gradient(38% 44% at 78% 76%, var(--aura-c) 0%, transparent 70%);
+}
+
+.star-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--accent);
+  opacity: 0.65;
+  letter-spacing: 0.45em;
+}
+.star-divider::before,
+.star-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
 }
 
 .hero-wordmark .italic-accent {

@@ -1,4 +1,4 @@
-// Unified Motion Engine — Diagonal Theme Sweep, Clean Cross-Page Fade, Gliding Rails & Bookmarks
+// Unified Silky Motion Engine — Diagonal Theme Sweep, Ethereal Veil, Gliding Rails, Bookmarks & Opt-in Gentle Chime
 
 export interface BookmarkEntry {
   slug: string;
@@ -7,11 +7,62 @@ export interface BookmarkEntry {
   url: string;
 }
 
+const SOUND_KEY = 'lumidouce:sound';
 const BOOKMARK_KEY = 'lumidouce:bookmarks';
 const VEIL_FLAG = 'lumidouce:veil-in';
 
+let audioCtx: AudioContext | null = null;
+let lastMoveTick = 0;
+
 function isReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function isSoundOn(): boolean {
+  try { return localStorage.getItem(SOUND_KEY) === 'on'; } catch { return false; }
+}
+
+export function playCue(cue: 'move' | 'press' | 'confirm' | 'switch' | 'navigate'): void {
+  if (!isSoundOn() || isReducedMotion()) return;
+  const nowMs = performance.now();
+  if (cue === 'move' && nowMs - lastMoveTick < 60) return;
+  if (cue === 'move') lastMoveTick = nowMs;
+
+  try {
+    const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioCtor();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const profiles = {
+      move:     { type: 'sine' as OscillatorType,     f0: 880, f1: 1040, dur: 0.032, vol: 0.016 },
+      press:    { type: 'sine' as OscillatorType,     f0: 520, f1: 660,  dur: 0.045, vol: 0.026 },
+      confirm:  { type: 'triangle' as OscillatorType, f0: 660, f1: 990,  dur: 0.08,  vol: 0.03 },
+      switch:   { type: 'sine' as OscillatorType,     f0: 587, f1: 880,  dur: 0.09,  vol: 0.026 },
+      navigate: { type: 'sine' as OscillatorType,     f0: 440, f1: 659,  dur: 0.10,  vol: 0.024 },
+    };
+    const p = profiles[cue];
+    osc.type = p.type;
+    osc.frequency.setValueAtTime(p.f0, t);
+    osc.frequency.exponentialRampToValueAtTime(p.f1, t + p.dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(p.vol, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + p.dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + p.dur + 0.015);
+  } catch {}
+}
+
+export function toggleSound(): boolean {
+  const next = !isSoundOn();
+  try { localStorage.setItem(SOUND_KEY, next ? 'on' : 'off'); } catch {}
+  syncUI();
+  if (next) playCue('confirm');
+  return next;
 }
 
 // ============== 1. Diagonal Light-Sweep Theme Toggle ==============
@@ -35,6 +86,7 @@ function runViewSweep(reverse: boolean, mutate: () => void): void {
 export function toggleTheme(): void {
   const cur = document.documentElement.dataset.theme || 'light';
   const next = cur === 'dark' ? 'light' : 'dark';
+  playCue('switch');
   runViewSweep(next === 'light', () => {
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('lumidouce:theme', next); } catch {}
@@ -43,13 +95,18 @@ export function toggleTheme(): void {
   });
 }
 
-// ============== 2. Fast, Clean Cross-Page Fade ==============
-async function playVeil(phase: 'cover' | 'reveal'): Promise<void> {
+// ============== 2. Ethereal Silky Cross-Page Veil ==============
+async function playVeil(phase: 'cover' | 'reveal', label?: string): Promise<void> {
   const veil = document.getElementById('page-veil');
+  const word = document.getElementById('page-veil-word');
   if (!veil || isReducedMotion()) return;
+  if (word && label) word.textContent = label;
 
-  const dur = phase === 'cover' ? 160 : 240;
-  const frames = phase === 'cover' ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }];
+  const dur = phase === 'cover' ? 210 : 310;
+  const frames =
+    phase === 'cover'
+      ? [{ opacity: 0, transform: 'scale(1.012)' }, { opacity: 1, transform: 'scale(1)' }]
+      : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.99)' }];
 
   const anim = veil.animate(frames, {
     duration: dur,
@@ -65,13 +122,14 @@ async function playVeil(phase: 'cover' | 'reveal'): Promise<void> {
 
 function initVeilNavigation(): void {
   try {
-    if (sessionStorage.getItem(VEIL_FLAG)) {
+    const incoming = sessionStorage.getItem(VEIL_FLAG);
+    if (incoming) {
       sessionStorage.removeItem(VEIL_FLAG);
       const veil = document.getElementById('page-veil');
       if (veil && !isReducedMotion()) {
         veil.style.opacity = '1';
         requestAnimationFrame(() => {
-          void playVeil('reveal');
+          void playVeil('reveal', incoming);
         });
       }
     }
@@ -91,8 +149,23 @@ function initVeilNavigation(): void {
     if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
 
     e.preventDefault();
-    try { sessionStorage.setItem(VEIL_FLAG, '1'); } catch {}
-    void playVeil('cover').then(() => {
+    playCue('navigate');
+
+    const label =
+      dest.pathname === '/'
+        ? 'Lumidouce'
+        : dest.pathname.startsWith('/posts/')
+          ? 'Chronicle'
+          : dest.pathname.startsWith('/posts')
+            ? 'Essays'
+            : dest.pathname.startsWith('/moments')
+              ? 'Moments'
+              : dest.pathname.startsWith('/projects')
+                ? 'Works'
+                : 'Lumidouce';
+
+    try { sessionStorage.setItem(VEIL_FLAG, label); } catch {}
+    void playVeil('cover', label).then(() => {
       window.location.href = dest.href;
     });
   });
@@ -120,7 +193,7 @@ function initNavRail(): void {
   }
 
   links.forEach((link) => {
-    link.addEventListener('pointerenter', () => placeRail(link));
+    link.addEventListener('pointerenter', () => { playCue('move'); placeRail(link); });
     link.addEventListener('focus', () => placeRail(link));
   });
 
@@ -150,7 +223,7 @@ function initFocusRails(): void {
     }
 
     rows.forEach((row) => {
-      row.addEventListener('pointerenter', () => snapTo(row));
+      row.addEventListener('pointerenter', () => { playCue('move'); snapTo(row); });
       row.addEventListener('focusin', () => snapTo(row));
     });
 
@@ -172,9 +245,7 @@ function initScrollReveal(): void {
     els.forEach((el) => {
       if (el.classList.contains('is-visible')) return;
       const r = el.getBoundingClientRect();
-      if (r.top < vh + 60 && r.bottom > -60) {
-        el.classList.add('is-visible');
-      }
+      if (r.top < vh + 60 && r.bottom > -60) el.classList.add('is-visible');
     });
   }
 
@@ -195,26 +266,19 @@ function initScrollReveal(): void {
   requestAnimationFrame(revealInView);
 }
 
-// ============== 5. Reading Shelf (收藏夹) ==============
+// ============== 5. Reading Shelf (阅读夹) ==============
 export function getBookmarks(): BookmarkEntry[] {
-  try {
-    return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]');
-  } catch {
-    return [];
-  }
+  try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); } catch { return []; }
 }
 
 export function toggleBookmark(entry: BookmarkEntry): boolean {
   const list = getBookmarks();
   const idx = list.findIndex((b) => b.slug === entry.slug);
   let saved = false;
-  if (idx >= 0) {
-    list.splice(idx, 1);
-  } else {
-    list.unshift(entry);
-    saved = true;
-  }
+  if (idx >= 0) list.splice(idx, 1);
+  else { list.unshift(entry); saved = true; }
   try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch {}
+  playCue('confirm');
   syncBookmarksUI();
   return saved;
 }
@@ -224,7 +288,7 @@ export function syncBookmarksUI(): void {
   const slugs = new Set(list.map((b) => b.slug));
 
   document.querySelectorAll('[data-shelf-count]').forEach((el) => {
-    el.textContent = list.length > 0 ? String(list.length) : '';
+    el.textContent = list.length > 0 ? String(list.length).padStart(2, '0') : '';
     el.classList.toggle('hidden', list.length === 0);
   });
 
@@ -241,8 +305,7 @@ export function syncBookmarksUI(): void {
   const shelfList = document.getElementById('shelf-items');
   if (shelfList) {
     if (!list.length) {
-      shelfList.innerHTML =
-        '<div class="py-7 text-center text-xs ink-muted">还没有收藏的文章</div>';
+      shelfList.innerHTML = '<div class="py-7 text-center text-xs ink-muted">阅读夹还是空的</div>';
     } else {
       shelfList.innerHTML = list
         .map(
@@ -291,6 +354,7 @@ function initBookmarks(): void {
       shelfPanel.classList.toggle('hidden', open);
       if (!open) {
         syncBookmarksUI();
+        playCue('press');
         shelfPanel.animate(
           [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'translateY(0)' }],
           { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
@@ -305,17 +369,22 @@ function initBookmarks(): void {
   }
 }
 
-// ============== 6. Global State Sync ==============
 export function syncUI(): void {
   const th = document.documentElement.dataset.theme || 'light';
+  const sound = isSoundOn();
   document.querySelectorAll('[data-theme-label]').forEach((el) => {
-    el.textContent = th === 'dark' ? '浅色' : '深色';
+    el.textContent = th === 'dark' ? '星穹' : '晨星';
+  });
+  document.querySelectorAll('[data-sound-label]').forEach((el) => {
+    el.textContent = sound ? '轻音 开' : '轻音 关';
   });
 }
 
 export function bootMotion(): void {
   const win = window as unknown as Record<string, unknown>;
   win.__toggleLumidouceTheme = toggleTheme;
+  win.__toggleLumidouceSound = toggleSound;
+  win.__playCue = playCue;
 
   syncUI();
   syncBookmarksUI();

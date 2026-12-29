@@ -1,12 +1,47 @@
-<footer class="border-t hairline mt-24">
-  <div class="max-w-5xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs ink-muted">
-    <div>© 2026 Lumidouce · lumidouce.net</div>
-    <div class="flex items-center gap-5">
-      <a href="/posts" class="hover:opacity-100 transition-opacity">文章</a>
-      <a href="/moments" class="hover:opacity-100 transition-opacity">说说</a>
-      <a href="/projects" class="hover:opacity-100 transition-opacity">项目</a>
-      <a href="/rss.xml" class="hover:opacity-100 transition-opacity">RSS</a>
-      <a href="https://github.com/Lumid0uce" target="_blank" rel="noreferrer" class="hover:opacity-100 transition-opacity">GitHub</a>
+<footer class="border-t hairline mt-24 overflow-hidden">
+  <div class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 pb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 pb-10 border-b hairline text-xs ink-muted">
+      <div>
+        <div class="flex items-center gap-2 ink-main font-medium mb-2">
+          <span class="ink-gold">✦</span>
+          <span class="font-alt-display text-base tracking-wider">Lumidouce</span>
+        </div>
+        <p class="leading-relaxed max-w-xs">
+          星光与柔灯下的个人角落。本地 Markdown 写作，推送即发布。
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="ink-main font-medium">导航</div>
+        <div class="flex flex-wrap gap-x-5 gap-y-2">
+          <a href="/posts" class="hover:opacity-100 transition-opacity">全部手记</a>
+          <a href="/moments" class="hover:opacity-100 transition-opacity">页边说说</a>
+          <a href="/projects" class="hover:opacity-100 transition-opacity">项目导航</a>
+          <a href="/rss.xml" class="hover:opacity-100 transition-opacity">RSS 订阅</a>
+          <a href="https://github.com/Lumid0uce" target="_blank" rel="noreferrer" class="hover:opacity-100 transition-opacity">GitHub</a>
+        </div>
+      </div>
+
+      <div class="sm:text-right flex flex-col gap-2">
+        <div class="ink-main font-medium">氛围</div>
+        <div class="flex flex-wrap sm:justify-end gap-3">
+          <button type="button" onclick="window.__toggleLumidouceTheme && window.__toggleLumidouceTheme()" class="cursor-pointer hover:opacity-100">
+            光影：<span data-theme-label>晨星</span>
+          </button>
+          <span class="opacity-30">·</span>
+          <button type="button" onclick="window.__toggleLumidouceSound && window.__toggleLumidouceSound()" class="cursor-pointer hover:opacity-100">
+            <span data-sound-label>轻音 关</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monumental Soft Bleed Art Colophon -->
+    <div class="pt-6 select-none overflow-hidden flex items-end justify-between">
+      <div class="font-alt-display text-[clamp(3.6rem,13vw,11.5rem)] leading-[0.84] tracking-[-0.04em] opacity-12 hover:opacity-24 transition-opacity duration-500">
+        Lumi<span class="font-display italic">douce</span>
+      </div>
+      <span class="hidden md:inline text-xs ink-muted pb-3">lumidouce.net · 2026</span>
     </div>
   </div>
 </footer>

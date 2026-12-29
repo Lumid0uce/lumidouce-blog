@@ -21,7 +21,7 @@ interface Props {
 
 const {
   title = 'Lumidouce — 柔灯手记',
-  description = 'lumidouce.net · 个人博客、说说与项目记录。',
+  description = 'lumidouce.net · 个人主页、文章、说说与项目导航。',
   activeNav = 'home',
 } = Astro.props;
 ---
@@ -46,7 +46,12 @@ const {
     </script>
   </head>
   <body class="min-h-screen flex flex-col">
-    <div id="page-veil" class="page-veil" aria-hidden="true"></div>
+    <!-- Ethereal Silky Cross-Page Veil -->
+    <div id="page-veil" class="page-veil" aria-hidden="true">
+      <span class="page-veil-star">✦ · ✦</span>
+      <span id="page-veil-word" class="page-veil-word">Lumidouce</span>
+    </div>
+
     <Navbar activeNav={activeNav} />
     <main class="flex-1">
       <slot />
