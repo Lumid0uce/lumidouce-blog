@@ -4,14 +4,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Giscus from '../../components/Giscus.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
+  const posts = (await getCollection('posts', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+  return posts.map((post, idx) => ({
     params: { id: post.id },
-    props: { post },
+    props: {
+      post,
+      newerPost: idx > 0 ? posts[idx - 1] : null,
+      olderPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth <= 3);
 const dialCount = 24;
@@ -21,7 +27,14 @@ const formatDate = (d: Date) =>
 const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMonth() + 1).padStart(2, '0')}-${String(post.data.date.getDate()).padStart(2, '0')}`;
 ---
 
-<BaseLayout title={`${post.data.title} — Lumidouce`} description={post.data.summary} activeNav="posts">
+<BaseLayout
+  title={`${post.data.title} — Lumidouce`}
+  description={post.data.summary}
+  activeNav="posts"
+  type="article"
+  publishedTime={post.data.date.toISOString()}
+  tags={post.data.tags}
+>
   <!-- Clean Hairline Reading Progress -->
   <div class="fixed top-16 left-0 right-0 h-[2px] z-30 pointer-events-none">
     <div id="read-progress" class="h-full accent-fill w-0 transition-[width] duration-100"></div>
@@ -102,6 +115,43 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
         <div class="prose-lumidouce" id="article-prose">
           <Content />
         </div>
+
+        <!-- Adjacent Posts Navigation -->
+        {(newerPost || olderPost) && (
+          <nav
+            aria-label="上下篇手记"
+            class="mt-16 pt-8 border-t hairline grid grid-cols-1 sm:grid-cols-2 gap-4"
+          >
+            {newerPost ? (
+              <a
+                href={`/posts/${newerPost.id}`}
+                class="group p-4 rounded-2xl border hairline surface-glass hover:border-[var(--line-hover)] transition-all"
+              >
+                <span class="block text-[11px] ink-muted mb-1">较新手记</span>
+                <span class="block font-cn-serif text-base font-semibold ink-main group-hover:ink-accent transition-colors line-clamp-1">
+                  {newerPost.data.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden sm:block"></div>
+            )}
+
+            {olderPost ? (
+              <a
+                href={`/posts/${olderPost.id}`}
+                class="group p-4 rounded-2xl border hairline surface-glass hover:border-[var(--line-hover)] transition-all sm:text-right"
+              >
+                <span class="block text-[11px] ink-muted mb-1">较早手记</span>
+                <span class="block font-cn-serif text-base font-semibold ink-main group-hover:ink-accent transition-colors line-clamp-1">
+                  {olderPost.data.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden sm:block"></div>
+            )}
+          </nav>
+        )}
+
         <div id="discussion">
           <Giscus slug={post.id} />
         </div>
@@ -197,6 +247,7 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
       if (copyBtn) {
         copyBtn.addEventListener('click', function () {
           navigator.clipboard && navigator.clipboard.writeText(window.location.href).catch(function () {});
+          if (window.__playCue) window.__playCue('confirm');
           var span = copyBtn.querySelector('span');
           if (span) {
             span.textContent = '已复制';
@@ -205,15 +256,71 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
         });
       }
 
+      // Persisted reading font size
       var sizeBtn = document.getElementById('font-size-btn');
       var sizeLabel = document.getElementById('font-size-label');
       var sizes = [{ label: '小', px: '15.5px' }, { label: '中', px: '17px' }, { label: '大', px: '19px' }];
       var sizeIdx = 1;
+      try {
+        var rawSaved = localStorage.getItem('lumidouce:font-size');
+        if (rawSaved !== null) {
+          var savedSize = Number(rawSaved);
+          if (savedSize >= 0 && savedSize < sizes.length) sizeIdx = savedSize;
+        }
+      } catch (e) {}
+
+      function applySize() {
+        if (prose) prose.style.setProperty('--prose-size', sizes[sizeIdx].px);
+        if (sizeLabel) sizeLabel.textContent = sizes[sizeIdx].label;
+      }
+      applySize();
+
       if (sizeBtn && prose) {
         sizeBtn.addEventListener('click', function () {
           sizeIdx = (sizeIdx + 1) % sizes.length;
-          prose.style.setProperty('--prose-size', sizes[sizeIdx].px);
-          if (sizeLabel) sizeLabel.textContent = sizes[sizeIdx].label;
+          applySize();
+          try { localStorage.setItem('lumidouce:font-size', String(sizeIdx)); } catch (e) {}
+          if (window.__playCue) window.__playCue('switch');
+        });
+      }
+
+      // Enhance Shiki code blocks with language badge & one-click copy
+      if (prose) {
+        prose.querySelectorAll('pre').forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-frame')) return;
+          var lang = pre.getAttribute('data-language') || 'text';
+          var frame = document.createElement('div');
+          frame.className = 'code-frame';
+
+          var head = document.createElement('div');
+          head.className = 'code-frame-head';
+
+          var badge = document.createElement('span');
+          badge.className = 'code-frame-lang';
+          badge.textContent = lang === 'plaintext' || lang === 'text' ? '代码' : lang.toUpperCase();
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-copy-btn';
+          btn.textContent = '复制';
+          btn.addEventListener('click', function () {
+            var codeEl = pre.querySelector('code');
+            var text = (codeEl ? codeEl.textContent : pre.textContent) || '';
+            navigator.clipboard && navigator.clipboard.writeText(text).catch(function () {});
+            if (window.__playCue) window.__playCue('confirm');
+            btn.textContent = '已复制';
+            btn.classList.add('is-copied');
+            setTimeout(function () {
+              btn.textContent = '复制';
+              btn.classList.remove('is-copied');
+            }, 1500);
+          });
+
+          head.appendChild(badge);
+          head.appendChild(btn);
+          pre.parentNode && pre.parentNode.insertBefore(frame, pre);
+          frame.appendChild(head);
+          frame.appendChild(pre);
         });
       }
 

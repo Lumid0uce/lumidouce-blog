@@ -1,0 +1,96 @@
+<!-- Minimalist Frosted Image Lightbox for Essays & Moments -->
+<div
+  id="img-lightbox"
+  class="portal-backdrop fixed inset-0 z-[75] hidden items-center justify-center p-4 sm:p-8"
+  role="dialog"
+  aria-modal="true"
+  aria-label="图片预览"
+>
+  <button
+    type="button"
+    id="img-lightbox-close"
+    class="soft-btn px-4 py-1.5 text-xs fixed top-5 right-5 z-10"
+  >
+    关闭
+  </button>
+
+  <figure id="img-lightbox-stage" class="relative z-10 max-w-[92vw] max-h-[86vh] flex flex-col items-center gap-3">
+    <img
+      id="img-lightbox-img"
+      src=""
+      alt=""
+      class="max-w-full max-h-[78vh] w-auto h-auto rounded-2xl border hairline object-contain shadow-2xl select-none bg-[var(--surface)]"
+    />
+    <figcaption
+      id="img-lightbox-cap"
+      class="hidden px-4 py-1.5 rounded-full text-xs surface-glass border hairline ink-main max-w-xl text-center"
+    ></figcaption>
+  </figure>
+</div>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById('img-lightbox');
+    var stage = document.getElementById('img-lightbox-stage');
+    var img = document.getElementById('img-lightbox-img');
+    var cap = document.getElementById('img-lightbox-cap');
+    var closeBtn = document.getElementById('img-lightbox-close');
+    if (!box || !stage || !img) return;
+
+    function openLightbox(sourceImg) {
+      img.src = sourceImg.currentSrc || sourceImg.src;
+      img.alt = sourceImg.alt || '';
+      if (cap) {
+        if (sourceImg.alt && sourceImg.alt.trim()) {
+          cap.textContent = sourceImg.alt.trim();
+          cap.classList.remove('hidden');
+        } else {
+          cap.textContent = '';
+          cap.classList.add('hidden');
+        }
+      }
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      if (window.__playCue) window.__playCue('press');
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        box.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 200,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        });
+        stage.animate(
+          [
+            { opacity: 0, transform: 'scale(0.95) translateY(8px)' },
+            { opacity: 1, transform: 'scale(1) translateY(0)' },
+          ],
+          { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
+    }
+
+    function closeLightbox() {
+      if (box.classList.contains('hidden')) return;
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+      img.src = '';
+    }
+
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'IMG') return;
+      if (target.hasAttribute('data-no-lightbox')) return;
+      if (!target.closest('.prose-lumidouce, .moment-prose')) return;
+      e.preventDefault();
+      openLightbox(target);
+    });
+
+    closeBtn && closeBtn.addEventListener('click', closeLightbox);
+    box.addEventListener('click', function (e) {
+      if (e.target === box) closeLightbox();
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+</script>

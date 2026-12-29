@@ -1,12 +1,13 @@
 ---
 interface Props {
   slug: string;
+  heading?: string;
 }
-const { slug } = Astro.props;
+const { slug, heading = '评论' } = Astro.props;
 ---
 
 <section class="mt-20 pt-10 border-t hairline" data-giscus-slug={slug}>
-  <h3 class="font-cn-serif text-xl font-bold tracking-tight mb-6">评论</h3>
+  <h3 class="font-cn-serif text-xl font-bold tracking-tight mb-6">{heading}</h3>
   <div id="giscus-container" class="min-h-[160px]"></div>
 </section>
 

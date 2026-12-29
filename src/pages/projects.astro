@@ -29,13 +29,23 @@ const projects = (await getCollection('projects'))
           data-portal-image={p.data.portal?.image}
           data-portal-caption={p.data.portal?.caption}
           data-portal-stamp={p.data.portal?.stamp}
+          data-portal-countdown={p.data.portal?.countdown}
           data-portal-prefix={p.data.portal?.prefix}
           data-portal-highlight={p.data.portal?.highlight}
           class="essay-row block border-b hairline"
         >
           <div class="essay-row-inner px-3 sm:px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start">
             <div class="md:col-span-4">
-              <h2 class="text-lg font-semibold ink-main mb-1">{p.data.name}</h2>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h2 class="text-lg font-semibold ink-main">{p.data.name}</h2>
+                {p.data.portal?.countdown && (
+                  <span
+                    class="text-[11px] px-2.5 py-0.5 rounded-full accent-soft-fill ink-accent tabular-nums"
+                    data-countdown-target={p.data.portal.countdown}
+                    data-countdown-template="距花期还有 {days} 天"
+                  ></span>
+                )}
+              </div>
               <div class="text-xs ink-muted">{p.data.domain}</div>
             </div>
 

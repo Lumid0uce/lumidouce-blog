@@ -7,24 +7,40 @@ import '@fontsource/noto-serif-sc/600.css';
 import '@fontsource/noto-serif-sc/700.css';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
+import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
 import PortalModal from '../components/PortalModal.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
+import AmbientPlayer from '../components/AmbientPlayer.astro';
 
 interface Props {
   title?: string;
   description?: string;
-  activeNav?: 'home' | 'posts' | 'moments' | 'projects';
+  activeNav?: 'home' | 'posts' | 'moments' | 'projects' | 'about';
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  tags?: string[];
 }
 
 const {
   title = 'Lumidouce — 柔灯手记',
-  description = 'lumidouce.net · 个人主页、文章、说说与项目导航。',
+  description = 'lumidouce.net · 星光、柔灯与未完的诗篇。个人手记、说说、项目与友链。',
   activeNav = 'home',
+  image = '/images/og-cover.png',
+  type = 'website',
+  publishedTime,
+  tags = [],
 } = Astro.props;
+
+const siteBase = Astro.site ?? new URL('https://lumidouce.net');
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).toString();
+const ogImageUrl = new URL(image, siteBase).toString();
+const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 
 <!doctype html>
@@ -33,8 +49,32 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Lumidouce RSS" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Open Graph & Social Card -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Lumidouce · 柔灯手记" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {type === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {type === 'article' && tags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
     <title>{title}</title>
 
     <script is:inline>
@@ -60,9 +100,21 @@ const {
     <Footer />
     <SearchModal />
     <PortalModal />
+    <ImageLightbox />
+    <AmbientPlayer />
 
     <script>
       import '../scripts/motion';
+      import { initStarlightRadio } from '../scripts/starlight-radio';
+      initStarlightRadio();
     </script>
+
+    {cfAnalyticsToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
+      ></script>
+    )}
   </body>
 </html>

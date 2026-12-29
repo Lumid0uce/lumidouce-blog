@@ -1,0 +1,16 @@
+{
+  "order": 2,
+  "name": "Echo",
+  "role": "自建项目",
+  "domain": "echo.mysticstars.cn",
+  "url": "https://echo.mysticstars.cn/",
+  "description": "Windows 上的数字生活日记——你和电脑共度的每一天，都值得被安静记住。",
+  "portal": {
+    "title": "Echo · 数字生活日记",
+    "domain": "echo.mysticstars.cn",
+    "caption": "记录与屏幕相伴的每一天",
+    "stamp": "Windows · Open Source",
+    "prefix": "正在准备跳转至 ",
+    "highlight": "Echo 数字生活日记主页"
+  }
+}

@@ -1,0 +1,69 @@
+<!-- Quiet Floating Starlight Radio (Opt-in Ambient Music Box + Local MP3 Support) -->
+<div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+  <!-- Expandable Mini Frosted Player -->
+  <div
+    id="radio-panel"
+    class="hidden w-[292px] max-w-[calc(100vw-2.5rem)] soft-panel p-4"
+    role="region"
+    aria-label="星夜留声播放器"
+  >
+    <div class="flex items-center justify-between pb-2.5 mb-3 border-b hairline">
+      <div class="flex items-center gap-1.5 text-xs">
+        <span class="ink-gold">✦</span>
+        <span class="font-cn-serif font-semibold ink-main">星夜留声</span>
+        <span class="font-display italic ink-muted">Radio</span>
+      </div>
+      <button
+        type="button"
+        id="radio-close"
+        class="text-xs ink-muted hover:ink-accent transition-colors cursor-pointer"
+      >
+        收起
+      </button>
+    </div>
+
+    <div class="mb-3">
+      <div id="radio-title" class="font-cn-serif text-base font-semibold ink-main truncate">柔灯夜曲</div>
+      <div id="radio-sub" class="text-[11px] ink-muted truncate mt-0.5">Nocturne in Rose · 星夜八音盒</div>
+    </div>
+
+    <!-- Thin Silky Progress Ribbon -->
+    <div class="h-[2px] w-full rounded-full surface-subtle overflow-hidden mb-3.5">
+      <div id="radio-progress" class="h-full accent-fill w-[4%] transition-[width] duration-500"></div>
+    </div>
+
+    <!-- Controls: Zero Arrows, Zero Monospace -->
+    <div class="grid grid-cols-3 gap-2 text-xs mb-3.5">
+      <button type="button" id="radio-prev" class="soft-btn py-1.5">上一曲</button>
+      <button type="button" id="radio-play" class="soft-btn soft-btn-primary py-1.5 font-medium">播放</button>
+      <button type="button" id="radio-next" class="soft-btn py-1.5">下一曲</button>
+    </div>
+
+    <!-- Volume Slider -->
+    <div class="flex items-center gap-3 text-[11px] ink-muted">
+      <span class="shrink-0">音量</span>
+      <input
+        id="radio-volume"
+        type="range"
+        min="0"
+        max="100"
+        value="45"
+        aria-label="背景音量"
+        class="radio-range flex-1"
+      />
+    </div>
+  </div>
+
+  <!-- Compact Floating Pill Trigger -->
+  <button
+    type="button"
+    id="radio-pill"
+    aria-expanded="false"
+    aria-controls="radio-panel"
+    title="星夜留声 · 点击展开轻音乐"
+    class="radio-pill soft-btn surface-glass px-3.5 py-2 text-xs shadow-sm"
+  >
+    <span class="radio-star ink-gold text-[11px]">✦</span>
+    <span id="radio-pill-label" class="max-w-[96px] truncate">留声</span>
+  </button>
+</div>

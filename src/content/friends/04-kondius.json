@@ -1,0 +1,16 @@
+{
+  "order": 4,
+  "name": "Kondius Blog",
+  "role": "灵感站点",
+  "domain": "kondius.cn",
+  "url": "https://kondius.cn",
+  "description": "克制而丝滑的个人博客与写作台，本站动效与星光邮票弹窗的灵感来源之一。",
+  "portal": {
+    "title": "Kondius Blog",
+    "domain": "kondius.cn",
+    "caption": "丝滑的页面动效与写作台",
+    "stamp": "灵感站点",
+    "prefix": "正在准备跳转至 ",
+    "highlight": "Kondius 的个人博客"
+  }
+}

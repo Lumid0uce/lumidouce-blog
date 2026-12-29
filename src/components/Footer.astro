@@ -1,3 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+
+const [posts, moments] = await Promise.all([
+  getCollection('posts', ({ data }) => !data.draft),
+  getCollection('moments'),
+]);
+
+const countChars = (text: string) =>
+  text
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/[#*_>`~[\]()!-]/g, '')
+    .replace(/\s+/g, '').length;
+
+const totalWords =
+  posts.reduce((acc, p) => acc + countChars(p.body ?? ''), 0) +
+  moments.reduce((acc, m) => acc + countChars(m.body ?? ''), 0);
+---
+
 <footer class="border-t hairline mt-24 overflow-hidden">
   <div class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 pb-8">
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 pb-10 border-b hairline text-xs ink-muted">
@@ -6,9 +25,12 @@
           <span class="ink-gold">✦</span>
           <span class="font-alt-display text-base tracking-wider">Lumidouce</span>
         </div>
-        <p class="leading-relaxed max-w-xs">
+        <p class="leading-relaxed max-w-xs mb-3">
           星光与柔灯下的个人角落。本地 Markdown 写作，推送即发布。
         </p>
+        <div class="text-[11px] opacity-80 tabular-nums">
+          全站 {posts.length} 篇手记 · {totalWords.toLocaleString('zh-CN')} 字 · 已点亮 <span data-site-days="2026-12-29">1</span> 天
+        </div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -17,6 +39,7 @@
           <a href="/posts" class="hover:opacity-100 transition-opacity">全部手记</a>
           <a href="/moments" class="hover:opacity-100 transition-opacity">页边说说</a>
           <a href="/projects" class="hover:opacity-100 transition-opacity">项目导航</a>
+          <a href="/about" class="hover:opacity-100 transition-opacity">关于与友链</a>
           <a
             href="https://philia-093.com"
             data-portal-trigger
@@ -26,6 +49,7 @@
             data-portal-image="/images/philia-093-card.jpg"
             data-portal-caption="花期未至，故事未完"
             data-portal-stamp="2027 · 09 · 01"
+            data-portal-countdown="2027-09-01"
             data-portal-prefix="正在准备跳转至 "
             data-portal-highlight="一起等到 2027.09.01 的昔涟小站"
             class="hover:opacity-100 transition-opacity"
@@ -47,6 +71,10 @@
           <button type="button" onclick="window.__toggleLumidouceSound && window.__toggleLumidouceSound()" class="cursor-pointer hover:opacity-100">
             <span data-sound-label>轻音 关</span>
           </button>
+          <span class="opacity-30">·</span>
+          <button type="button" onclick="window.__toggleStarlightRadio && window.__toggleStarlightRadio()" class="cursor-pointer hover:opacity-100">
+            <span data-radio-label>星夜留声</span>
+          </button>
         </div>
       </div>
     </div>
@@ -60,3 +88,15 @@
     </div>
   </div>
 </footer>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-site-days]').forEach(function (el) {
+      var start = el.getAttribute('data-site-days') || '2026-12-29';
+      var t0 = new Date(start + 'T00:00:00+08:00').getTime();
+      if (isNaN(t0)) return;
+      var days = Math.max(1, Math.floor((Date.now() - t0) / 86400000) + 1);
+      el.textContent = String(days);
+    });
+  })();
+</script>

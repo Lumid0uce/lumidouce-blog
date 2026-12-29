@@ -1,0 +1,16 @@
+{
+  "order": 3,
+  "name": "Flight Edge",
+  "role": "个人子站",
+  "domain": "flight.lumidouce.net",
+  "url": "https://flight.lumidouce.net",
+  "description": "部署在 Cloudflare Workers 全球边缘节点上的个人轻应用与实验服务。",
+  "portal": {
+    "title": "Flight Edge",
+    "domain": "flight.lumidouce.net",
+    "caption": "停泊在边缘云端的小型实验台",
+    "stamp": "Cloudflare Workers",
+    "prefix": "正在准备跳转至 ",
+    "highlight": "Flight Edge 边缘服务"
+  }
+}

@@ -186,54 +186,56 @@ html[data-flip="back"]::view-transition-new(root) {
 .ink-gold { color: var(--gold); }
 
 /* ============== Unified Matte Controls & Surfaces ============== */
-.soft-panel {
-  background-color: var(--glass-panel);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-float);
-}
+@layer components {
+  .soft-panel {
+    background-color: var(--glass-panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-float);
+  }
 
-.soft-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  border-radius: 9999px;
-  border: 1px solid var(--line);
-  background-color: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  transition:
-    transform 0.3s var(--ease-silk),
-    background-color 0.22s ease,
-    border-color 0.22s ease,
-    color 0.22s ease,
-    box-shadow 0.3s var(--ease-silk);
-}
+  .soft-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.3s var(--ease-silk),
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.3s var(--ease-silk);
+  }
 
-.soft-btn:hover {
-  border-color: var(--line-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-soft);
-}
+  .soft-btn:hover {
+    border-color: var(--line-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft);
+  }
 
-.soft-btn:active {
-  transform: translateY(0) scale(0.98);
-}
+  .soft-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
 
-.soft-btn-primary {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
+  .soft-btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
 
-.soft-btn-primary:hover {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  opacity: 0.92;
+  .soft-btn-primary:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    opacity: 0.92;
+  }
 }
 
 /* ============== Sliding Navbar Rail ============== */
@@ -597,6 +599,138 @@ html[data-theme="dark"] .portal-backdrop {
   opacity: 0.93;
   transform: translateY(-1px);
   box-shadow: 0 12px 26px -10px var(--accent);
+}
+
+/* ============== Typographic Starlight Fallback Art (PortalModal without Image) ============== */
+.portal-fallback-art {
+  background:
+    radial-gradient(56% 72% at 74% 30%, var(--aura-a) 0%, transparent 75%),
+    radial-gradient(50% 65% at 24% 78%, var(--aura-b) 0%, transparent 75%),
+    radial-gradient(40% 50% at 84% 82%, var(--aura-c) 0%, transparent 72%),
+    var(--bg-2);
+}
+
+/* ============== Code Frame Header + Copy Button ============== */
+.code-frame {
+  margin: 1.7rem 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--surface);
+}
+html[data-theme="dark"] .code-frame {
+  background-color: var(--code-bg);
+}
+
+.code-frame-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background-color: var(--bg-2);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.code-frame-lang {
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+.code-copy-btn {
+  padding: 0.18rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--line-hover);
+  color: var(--accent);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.code-frame > pre {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* ============== Article & Moment Images (Zoomable Lightbox) ============== */
+.prose-lumidouce img,
+.moment-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  margin: 1.4rem auto;
+  cursor: zoom-in;
+  transition: transform 0.35s var(--ease-silk), box-shadow 0.35s var(--ease-silk);
+}
+.prose-lumidouce img:hover,
+.moment-prose img:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ============== KaTeX Math Polish ============== */
+.prose-lumidouce .katex-display {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-2);
+}
+.prose-lumidouce .katex {
+  color: var(--ink);
+  font-size: 1.04em;
+}
+
+/* ============== Floating Starlight Radio ============== */
+.radio-pill.is-playing {
+  border-color: var(--line-hover);
+}
+.radio-pill.is-playing .radio-star {
+  animation: lm-radio-breathe 2.4s ease-in-out infinite;
+}
+@keyframes lm-radio-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50%      { opacity: 1; transform: scale(1.22); }
+}
+
+.radio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--bg-2);
+  outline: none;
+  cursor: pointer;
+}
+.radio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+.radio-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  border: 2px solid var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

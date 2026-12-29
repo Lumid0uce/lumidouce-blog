@@ -1,0 +1,256 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Giscus from '../components/Giscus.astro';
+
+const [posts, moments, projects, friends] = await Promise.all([
+  getCollection('posts', ({ data }) => !data.draft),
+  getCollection('moments'),
+  getCollection('projects'),
+  getCollection('friends'),
+]);
+
+const sortedFriends = friends.sort((a, b) => a.data.order - b.data.order);
+
+const countChars = (text: string) =>
+  text
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/[#*_>`~[\]()!-]/g, '')
+    .replace(/\s+/g, '').length;
+
+const totalWords =
+  posts.reduce((acc, p) => acc + countChars(p.body ?? ''), 0) +
+  moments.reduce((acc, m) => acc + countChars(m.body ?? ''), 0);
+
+const stackGroups = [
+  {
+    label: '构建与前端',
+    items: ['Astro', 'TypeScript', 'Tailwind CSS', 'React', 'Vite'],
+  },
+  {
+    label: '边缘与工具',
+    items: ['Cloudflare Workers', 'GitHub Actions', 'Playwright', 'AI Agent Tooling'],
+  },
+  {
+    label: '审美与偏好',
+    items: ['衬线艺术字', '柔和动效', '二次元企划', '数字极简写作'],
+  },
+];
+---
+
+<BaseLayout
+  title="关于与友链 — Lumidouce"
+  description="关于 Lumidouce、个人站点导航、星光邮票友链墙与留言板。"
+  activeNav="about"
+>
+  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-18 pb-20">
+    <!-- Header -->
+    <div class="pb-8 border-b hairline mb-12 anim-rise">
+      <div class="flex items-center gap-2 text-xs ink-muted mb-1.5">
+        <span class="ink-accent">✦</span>
+        <span class="font-display italic text-base">About &amp; Friends</span>
+      </div>
+      <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold tracking-tight">关于与友链</h1>
+      <p class="text-sm ink-muted mt-2 max-w-2xl">
+        在柔灯与星光之间慢慢搭起的一处个人客厅——关于我、正在打磨的小工具，以及彼此串门的星光友链。
+      </p>
+    </div>
+
+    <!-- Editorial Bio + Quick Facts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 mb-16" data-reveal>
+      <div class="lg:col-span-7 space-y-5 text-[15px] leading-[1.95] ink-soft">
+        <p>
+          你好，我是 <strong class="ink-main font-semibold">Lumidouce</strong>。这里既是我的个人博客，也是一块用来收藏灵感、整理代码笔记和安放小作品的静谧桌面。
+        </p>
+        <p>
+          我偏爱干净的排版、丝滑克制的交互动效，以及带一点二次元星光浪漫的视觉氛围——希望每次打开网页，看到的都不是嘈杂的模板，而是像翻开一页手感温润的个人手账。
+        </p>
+        <p>
+          平时折腾 Web 前端、Cloudflare 边缘服务、AI Agent 工具链，也喜欢为喜欢的角色和故事搭独立的小站。如果你也在认真做自己的数字角落，欢迎在下方留言交换友链。
+        </p>
+
+        <!-- Site Facts Strip -->
+        <div class="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl border hairline surface-glass">
+            <div class="ink-muted mb-1">公开手记</div>
+            <div class="font-display italic text-2xl ink-accent tabular-nums">
+              {String(posts.length).padStart(2, '0')}
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl border hairline surface-glass">
+            <div class="ink-muted mb-1">累计字数</div>
+            <div class="font-display italic text-2xl ink-accent tabular-nums">
+              {totalWords.toLocaleString('zh-CN')}
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl border hairline surface-glass">
+            <div class="ink-muted mb-1">项目与子站</div>
+            <div class="font-display italic text-2xl ink-accent tabular-nums">
+              {String(projects.length).padStart(2, '0')}
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl border hairline surface-glass">
+            <div class="ink-muted mb-1">已点亮</div>
+            <div class="font-display italic text-2xl ink-accent tabular-nums">
+              <span data-site-days="2026-12-29">1</span>
+              <span class="font-sans not-italic text-xs ink-muted ml-1">天</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Stack & Contact + Philia 093 Countdown -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="p-6 rounded-2xl border hairline surface-glass space-y-5">
+          {stackGroups.map((g) => (
+            <div>
+              <div class="text-xs font-medium ink-main mb-2 flex items-center gap-1.5">
+                <span class="ink-gold text-[10px]">✦</span>
+                <span>{g.label}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-xs ink-muted">
+                {g.items.map((item) => (
+                  <span class="px-2.5 py-1 rounded-full surface-subtle">{item}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- Delicate Live Philia 093 Countdown Banner -->
+        <a
+          href="https://philia-093.com"
+          data-portal-trigger
+          data-portal-url="https://philia-093.com"
+          data-portal-title="昔涟 · Philia 093"
+          data-portal-domain="philia-093.com"
+          data-portal-image="/images/philia-093-card.jpg"
+          data-portal-caption="花期未至，故事未完"
+          data-portal-stamp="2027 · 09 · 01"
+          data-portal-countdown="2027-09-01"
+          data-portal-prefix="正在准备跳转至 "
+          data-portal-highlight="一起等到 2027.09.01 的昔涟小站"
+          class="block p-5 rounded-2xl border hairline surface-glass hover:border-[var(--line-hover)] transition-all group"
+        >
+          <div class="flex items-center justify-between text-xs ink-muted mb-1.5">
+            <span class="flex items-center gap-1.5">
+              <span class="ink-accent">✦</span>
+              <span>特别约定 · Philia 093</span>
+            </span>
+            <span class="tabular-nums">2027 · 09 · 01</span>
+          </div>
+          <div class="font-cn-serif text-lg font-semibold ink-main group-hover:ink-accent transition-colors">
+            <span
+              data-countdown-target="2027-09-01"
+              data-countdown-template="距 2027.09.01 花期还有 {days} 天"
+            >
+              一起等到 2027.09.01
+            </span>
+          </div>
+          <p class="text-xs ink-muted mt-1">点击打开昔涟星光邮票明信片</p>
+        </a>
+
+        <!-- Reach Out Links -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <a
+            href="https://github.com/Lumid0uce"
+            target="_blank"
+            rel="noreferrer"
+            class="soft-btn px-4 py-2"
+          >
+            GitHub
+          </a>
+          <a href="/rss.xml" class="soft-btn px-4 py-2">RSS 订阅</a>
+          <a href="#guestbook" class="soft-btn px-4 py-2">交换友链与留言</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Starlight Divider -->
+    <div class="star-divider text-xs my-12">✦ · ✦</div>
+
+    <!-- Friends & Portals Postcard Wall -->
+    <div class="mb-16" data-reveal>
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-display italic text-base ink-muted mb-1">Friends &amp; Portals</div>
+          <h2 class="font-cn-serif text-2xl sm:text-3xl font-bold tracking-tight">星光邮票与友链</h2>
+          <p class="text-xs sm:text-sm ink-muted mt-1.5">
+            点击任意一张卡片，都会先展开它的星光邮票明信片再启程前往。
+          </p>
+        </div>
+        <a href="#guestbook" class="soft-btn px-4 py-1.5 text-xs">申请加入友链</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {sortedFriends.map((f) => (
+          <a
+            href={f.data.url}
+            target="_blank"
+            rel="noreferrer"
+            data-portal-trigger
+            data-portal-url={f.data.url}
+            data-portal-title={f.data.portal.title}
+            data-portal-domain={f.data.portal.domain}
+            data-portal-image={f.data.portal.image ?? ''}
+            data-portal-caption={f.data.portal.caption}
+            data-portal-stamp={f.data.portal.stamp}
+            data-portal-countdown={f.data.portal.countdown ?? ''}
+            data-portal-prefix={f.data.portal.prefix}
+            data-portal-highlight={f.data.portal.highlight}
+            class="group p-5 rounded-2xl border hairline surface-glass hover:border-[var(--line-hover)] transition-all flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="flex items-center gap-2 font-cn-serif text-lg font-semibold ink-main group-hover:ink-accent transition-colors">
+                  <span class="ink-gold text-xs">✦</span>
+                  <span>{f.data.name}</span>
+                </span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full surface-subtle ink-muted shrink-0">
+                  {f.data.role}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm ink-muted leading-relaxed">
+                {f.data.description}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t hairline flex items-center justify-between gap-2 text-xs ink-muted">
+              <span>{f.data.domain}</span>
+              {f.data.portal.countdown ? (
+                <span
+                  class="ink-accent tabular-nums"
+                  data-countdown-target={f.data.portal.countdown}
+                  data-countdown-template="距花期还有 {days} 天"
+                >
+                  {f.data.portal.stamp}
+                </span>
+              ) : (
+                <span class="opacity-75 group-hover:ink-accent transition-colors">预览明信片</span>
+              )}
+            </div>
+          </a>
+        ))}
+
+        <!-- Inviting Apply Card -->
+        <a
+          href="#guestbook"
+          class="p-5 rounded-2xl border border-dashed hairline hover:border-[var(--line-hover)] transition-all flex flex-col justify-center gap-2 text-left"
+        >
+          <div class="flex items-center gap-2 text-sm font-medium ink-main">
+            <span class="ink-accent">✦</span>
+            <span>想把你的站点也贴在这里？</span>
+          </div>
+          <p class="text-xs ink-muted leading-relaxed">
+            在下方留言区留下「站点名称 · 网址 · 一句话简介 · 希望印在明信片上的寄语（可选配图链接）」，我会把你做成一张专属星光邮票。
+          </p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Guestbook & Friend Exchange via Giscus -->
+    <div id="guestbook" class="max-w-3xl">
+      <Giscus slug="about" heading="留言板与友链申请" />
+    </div>
+  </section>
+</BaseLayout>

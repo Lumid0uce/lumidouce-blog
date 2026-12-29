@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>写作台 — Lumidouce</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('lumidouce:theme') || 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Top Frosted Studio Bar -->
+    <header class="sticky top-0 z-40 h-16 border-b hairline surface-glass">
+      <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="/" class="flex items-center gap-2 shrink-0">
+            <span class="ink-gold text-sm">✦</span>
+            <span class="font-alt-display text-xl tracking-[0.04em]">
+              Lumi<span class="font-display italic ink-accent">douce</span>
+            </span>
+          </a>
+          <span class="opacity-30 hidden sm:inline">·</span>
+          <span class="font-cn-serif text-sm font-semibold ink-main hidden sm:inline">本地写作台</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full accent-soft-fill ink-accent hidden md:inline">仅本地可见</span>
+        </div>
+
+        <!-- Mode Switch -->
+        <div class="flex items-center gap-1.5 text-xs">
+          <button type="button" data-mode="post" class="soft-btn soft-btn-primary px-3.5 py-1.5 font-medium">写手记</button>
+          <button type="button" data-mode="moment" class="soft-btn px-3.5 py-1.5">发说说</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 text-xs shrink-0">
+          <button type="button" id="w-new-btn" class="soft-btn px-3 py-1.5">新建</button>
+          <button type="button" id="w-img-btn" class="soft-btn px-3 py-1.5 hidden sm:inline-flex">插入图片</button>
+          <button type="button" id="w-save-btn" class="soft-btn soft-btn-primary px-4 py-1.5 font-medium">保存文件</button>
+          <a id="w-preview-link" href="/" target="_blank" rel="noreferrer" class="soft-btn px-3 py-1.5 hidden md:inline-flex">打开站点</a>
+          <button type="button" id="w-theme-btn" class="soft-btn px-3 py-1.5">
+            <span class="ink-gold text-[11px]">✦</span>
+            <span id="w-theme-label">晨星</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <input type="file" id="w-file-input" accept="image/*" class="hidden" />
+
+    <!-- Main 3-Zone Studio -->
+    <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-5 items-start">
+      <!-- Left File Library -->
+      <aside class="soft-panel p-4 lg:sticky lg:top-20 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
+        <div class="flex items-center justify-between pb-2.5 mb-3 border-b hairline text-xs">
+          <span class="font-cn-serif font-semibold ink-main flex items-center gap-1.5">
+            <span class="ink-accent">✦</span>
+            <span>已有内容</span>
+          </span>
+          <span id="w-file-count" class="ink-muted tabular-nums">0</span>
+        </div>
+        <div id="w-file-list" class="space-y-1 text-xs"></div>
+      </aside>
+
+      <!-- Right Editor + Live Preview -->
+      <section class="space-y-4 min-w-0">
+        <!-- Metadata Card -->
+        <div class="soft-panel p-4 sm:p-5 space-y-3 text-xs">
+          <!-- Post Fields -->
+          <div id="w-post-fields" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <input
+              id="f-title"
+              type="text"
+              placeholder="文章标题（例如：在柔灯下重写博客）"
+              class="sm:col-span-6 px-3.5 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main text-sm font-cn-serif font-semibold outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="f-subtitle"
+              type="text"
+              placeholder="英文副标题（例如：Notes under soft light）"
+              class="sm:col-span-6 px-3.5 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main font-display italic text-base outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="f-slug"
+              type="text"
+              placeholder="文件名 slug（留空自动生成，如 my-note）"
+              class="sm:col-span-4 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="f-category"
+              type="text"
+              placeholder="分类（如：随笔 / 前端）"
+              value="随笔"
+              class="sm:col-span-2 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="f-tags"
+              type="text"
+              placeholder="标签（逗号分隔，如 Astro, 视觉）"
+              class="sm:col-span-4 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="f-date"
+              type="date"
+              class="sm:col-span-2 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="f-summary"
+              type="text"
+              placeholder="一句话摘要（用于首页列表与社交分享卡片）"
+              class="sm:col-span-8 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <div class="sm:col-span-4 flex items-center justify-end gap-4 px-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer ink-soft">
+                <input id="f-featured" type="checkbox" class="accent-[var(--accent)]" />
+                <span>精选</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer ink-soft">
+                <input id="f-draft" type="checkbox" class="accent-[var(--accent)]" />
+                <span>草稿</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Moment Fields -->
+          <div id="w-moment-fields" class="hidden grid-cols-1 sm:grid-cols-12 gap-3">
+            <input
+              id="m-tag"
+              type="text"
+              placeholder="标签（例如：日常 / 灵感 / 建站）"
+              value="日常"
+              class="sm:col-span-4 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="m-mood"
+              type="text"
+              placeholder="此刻心情或氛围（可选，如：柔灯夜色）"
+              class="sm:col-span-4 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              id="m-slug"
+              type="text"
+              placeholder="文件名（留空自动按当前时间生成）"
+              class="sm:col-span-4 px-3 py-2 rounded-xl border hairline bg-[var(--surface)] ink-main outline-none focus:border-[var(--accent)]"
+            />
+          </div>
+
+          <!-- Quiet Status Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t hairline text-[11px] ink-muted">
+            <span id="w-status">支持 Markdown、KaTeX 公式（$...$ / $$...$$），直接粘贴或拖入截图自动保存至 public/images/uploads</span>
+            <span id="w-metrics" class="tabular-nums">0 字 · 预计阅读 1 分钟</span>
+          </div>
+        </div>
+
+        <!-- Split Editor + Live Preview -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 min-h-[64vh]">
+          <div class="soft-panel flex flex-col overflow-hidden">
+            <div class="px-4 py-2.5 border-b hairline flex items-center justify-between text-xs ink-muted">
+              <span>Markdown 正文</span>
+              <span>Ctrl / ⌘ + S 保存</span>
+            </div>
+            <textarea
+              id="w-editor"
+              spellcheck="false"
+              placeholder="在这里落笔……可直接粘贴截图，或输入 $e^{i\pi}+1=0$ 测试公式预览。"
+              class="flex-1 w-full min-h-[58vh] p-5 bg-transparent ink-main text-[15px] leading-[1.9] outline-none resize-y"
+            ></textarea>
+          </div>
+
+          <div class="soft-panel flex flex-col overflow-hidden">
+            <div class="px-4 py-2.5 border-b hairline flex items-center justify-between text-xs ink-muted">
+              <span>实时排版预览</span>
+              <span class="font-display italic">Lumidouce Prose</span>
+            </div>
+            <div id="w-preview" class="flex-1 p-5 sm:p-6 overflow-y-auto prose-lumidouce"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Floating Toast -->
+    <div
+      id="w-toast"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full soft-panel text-xs ink-main"
+    ></div>
+
+    <script type="module" src="/scripts/writer/app.mjs"></script>
+  </body>
+</html>

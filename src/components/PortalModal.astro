@@ -38,18 +38,27 @@
       <span id="portal-domain" class="ink-muted shrink-0">philia-093.com</span>
     </div>
 
-    <!-- Framed Postcard Illustration -->
+    <!-- Framed Postcard Illustration (Image or Typographic Starlight Fallback) -->
     <div class="relative overflow-hidden rounded-xl border hairline mb-3 bg-[var(--bg-2)] aspect-[2/1]">
       <img
         id="portal-img"
         src="/images/philia-093-card.jpg"
         alt="站点预览明信片"
+        data-no-lightbox
         class="w-full h-full object-cover object-center block select-none transition-transform duration-700 hover:scale-[1.03]"
       />
+      <div
+        id="portal-fallback"
+        class="hidden absolute inset-0 portal-fallback-art flex-col items-center justify-center text-center px-6 select-none"
+      >
+        <span class="ink-gold text-xs tracking-[0.4em] mb-2">✦ · ✦</span>
+        <span id="portal-fallback-title" class="font-display italic text-3xl sm:text-4xl ink-main leading-tight"></span>
+        <span id="portal-fallback-domain" class="text-xs ink-muted mt-2 tracking-wider"></span>
+      </div>
     </div>
 
-    <!-- Poetic Caption & Date Stamp -->
-    <div class="flex items-center justify-between text-xs ink-muted pb-3.5 mb-4 border-b hairline px-0.5">
+    <!-- Poetic Caption & Date / Live Countdown Stamp -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs ink-muted pb-3.5 mb-4 border-b hairline px-0.5">
       <span id="portal-caption">花期未至，故事未完</span>
       <span id="portal-stamp" class="tabular-nums">2027 · 09 · 01</span>
     </div>
@@ -88,6 +97,9 @@
     var titleEl = document.getElementById('portal-title');
     var domainEl = document.getElementById('portal-domain');
     var imgEl = document.getElementById('portal-img');
+    var fallbackEl = document.getElementById('portal-fallback');
+    var fallbackTitleEl = document.getElementById('portal-fallback-title');
+    var fallbackDomainEl = document.getElementById('portal-fallback-domain');
     var captionEl = document.getElementById('portal-caption');
     var stampEl = document.getElementById('portal-stamp');
     var prefixEl = document.getElementById('portal-prefix');
@@ -97,14 +109,68 @@
 
     if (!modal || !card) return;
 
+    function computeDaysUntil(isoDate) {
+      if (!isoDate) return null;
+      var target = new Date(isoDate + 'T00:00:00+08:00').getTime();
+      if (isNaN(target)) return null;
+      var diff = target - Date.now();
+      return Math.ceil(diff / 86400000);
+    }
+
+    function formatCountdownText(isoDate, baseStamp) {
+      var days = computeDaysUntil(isoDate);
+      if (days === null) return baseStamp || '';
+      var suffix = days > 0 ? '距花期还有 ' + days + ' 天' : '花期已至';
+      return baseStamp ? baseStamp + ' · ' + suffix : suffix;
+    }
+
+    // Hydrate any inline countdown badges on the page
+    function hydrateInlineCountdowns() {
+      document.querySelectorAll('[data-countdown-target]').forEach(function (el) {
+        var iso = el.getAttribute('data-countdown-target');
+        var days = computeDaysUntil(iso);
+        if (days === null) return;
+        var tpl = el.getAttribute('data-countdown-template') || '距花期还有 {days} 天';
+        el.textContent = days > 0 ? tpl.replace('{days}', String(days)) : '花期已至';
+      });
+    }
+    hydrateInlineCountdowns();
+
+    function showArt(image, title, domain) {
+      if (!imgEl || !fallbackEl) return;
+      if (image) {
+        fallbackEl.classList.add('hidden');
+        fallbackEl.classList.remove('flex');
+        imgEl.classList.remove('hidden');
+        imgEl.src = image;
+      } else {
+        imgEl.classList.add('hidden');
+        imgEl.removeAttribute('src');
+        if (fallbackTitleEl) fallbackTitleEl.textContent = title || domain || 'Portal';
+        if (fallbackDomainEl) fallbackDomainEl.textContent = domain || '';
+        fallbackEl.classList.remove('hidden');
+        fallbackEl.classList.add('flex');
+      }
+    }
+
+    if (imgEl) {
+      imgEl.addEventListener('error', function () {
+        showArt('', titleEl ? titleEl.textContent : '', domainEl ? domainEl.textContent : '');
+      });
+    }
+
     function openPortal(data) {
       if (titleEl && data.title) titleEl.textContent = data.title;
       if (domainEl && data.domain) domainEl.textContent = data.domain;
-      if (imgEl && data.image) imgEl.src = data.image;
-      if (captionEl && data.caption) captionEl.textContent = data.caption;
-      if (stampEl && data.stamp) stampEl.textContent = data.stamp;
-      if (prefixEl && data.prefix) prefixEl.textContent = data.prefix;
-      if (highlightEl && data.highlight) highlightEl.textContent = data.highlight;
+      showArt(data.image || '', data.title || '', data.domain || '');
+      if (captionEl) captionEl.textContent = data.caption || '';
+      if (stampEl) {
+        stampEl.textContent = data.countdown
+          ? formatCountdownText(data.countdown, data.stamp || '')
+          : (data.stamp || '');
+      }
+      if (prefixEl) prefixEl.textContent = data.prefix || '正在准备跳转至 ';
+      if (highlightEl) highlightEl.textContent = data.highlight || data.title || '';
       if (goBtn && data.url) goBtn.href = data.url;
 
       modal.classList.remove('hidden');
@@ -141,8 +207,8 @@
     }
 
     window.__openPortal = openPortal;
+    window.__computeCountdownDays = computeDaysUntil;
 
-    // Intercept any link/button carrying data-portal-trigger
     document.addEventListener('click', function (e) {
       var trigger = e.target && e.target.closest && e.target.closest('[data-portal-trigger]');
       if (!trigger) return;
@@ -151,11 +217,12 @@
         url: trigger.getAttribute('data-portal-url') || trigger.getAttribute('href') || 'https://philia-093.com',
         title: trigger.getAttribute('data-portal-title') || '昔涟 · Philia 093',
         domain: trigger.getAttribute('data-portal-domain') || 'philia-093.com',
-        image: trigger.getAttribute('data-portal-image') || '/images/philia-093-card.jpg',
-        caption: trigger.getAttribute('data-portal-caption') || '花期未至，故事未完',
-        stamp: trigger.getAttribute('data-portal-stamp') || '2027 · 09 · 01',
+        image: trigger.getAttribute('data-portal-image') || '',
+        caption: trigger.getAttribute('data-portal-caption') || '',
+        stamp: trigger.getAttribute('data-portal-stamp') || '',
+        countdown: trigger.getAttribute('data-portal-countdown') || '',
         prefix: trigger.getAttribute('data-portal-prefix') || '正在准备跳转至 ',
-        highlight: trigger.getAttribute('data-portal-highlight') || '一起等到 2027.09.01 的昔涟小站',
+        highlight: trigger.getAttribute('data-portal-highlight') || '',
       });
     });
 

@@ -255,13 +255,23 @@ const formatMomentDate = (d: Date) =>
             data-portal-image={proj.data.portal?.image}
             data-portal-caption={proj.data.portal?.caption}
             data-portal-stamp={proj.data.portal?.stamp}
+            data-portal-countdown={proj.data.portal?.countdown}
             data-portal-prefix={proj.data.portal?.prefix}
             data-portal-highlight={proj.data.portal?.highlight}
             class="essay-row block border-b hairline"
           >
             <div class="essay-row-inner px-4 py-5">
               <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
-                <h3 class="font-display text-2xl sm:text-[26px] leading-none tracking-tight ink-main">{proj.data.name}</h3>
+                <div class="flex flex-wrap items-baseline gap-2.5">
+                  <h3 class="font-display text-2xl sm:text-[26px] leading-none tracking-tight ink-main">{proj.data.name}</h3>
+                  {proj.data.portal?.countdown && (
+                    <span
+                      class="text-[11px] px-2.5 py-0.5 rounded-full accent-soft-fill ink-accent tabular-nums"
+                      data-countdown-target={proj.data.portal.countdown}
+                      data-countdown-template="距花期还有 {days} 天"
+                    ></span>
+                  )}
+                </div>
                 <span class="text-xs ink-muted">{proj.data.domain}</span>
               </div>
               <p class="text-xs sm:text-sm ink-muted leading-relaxed max-w-xl">

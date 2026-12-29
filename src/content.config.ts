@@ -1,6 +1,17 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const portalSchema = z.object({
+  title: z.string(),
+  domain: z.string(),
+  image: z.string().optional(),
+  caption: z.string(),
+  stamp: z.string(),
+  countdown: z.string().optional(),
+  prefix: z.string(),
+  highlight: z.string(),
+});
+
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({
@@ -39,18 +50,21 @@ const projects = defineCollection({
     summary: z.string(),
     stack: z.array(z.string()),
     accent: z.string().default('#d84f89'),
-    portal: z
-      .object({
-        title: z.string(),
-        domain: z.string(),
-        image: z.string(),
-        caption: z.string(),
-        stamp: z.string(),
-        prefix: z.string(),
-        highlight: z.string(),
-      })
-      .optional(),
+    portal: portalSchema.optional(),
   }),
 });
 
-export const collections = { posts, moments, projects };
+const friends = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/friends' }),
+  schema: z.object({
+    order: z.number(),
+    name: z.string(),
+    role: z.string().default('友链'),
+    domain: z.string(),
+    url: z.string(),
+    description: z.string(),
+    portal: portalSchema,
+  }),
+});
+
+export const collections = { posts, moments, projects, friends };

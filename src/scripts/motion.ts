@@ -162,7 +162,9 @@ function initVeilNavigation(): void {
               ? 'Moments'
               : dest.pathname.startsWith('/projects')
                 ? 'Works'
-                : 'Lumidouce';
+                : dest.pathname.startsWith('/about')
+                  ? 'About'
+                  : 'Lumidouce';
 
     try { sessionStorage.setItem(VEIL_FLAG, label); } catch {}
     void playVeil('cover', label).then(() => {
