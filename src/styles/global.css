@@ -83,10 +83,15 @@ html[data-theme="dark"] {
 html {
   background-color: var(--bg);
   color: var(--ink);
+  color-scheme: light;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {

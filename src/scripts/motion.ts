@@ -264,13 +264,24 @@ function initFocusRails(): void {
   });
 }
 
-// ============== 5. Scroll-Triggered Silky Reveal ==============
+// ============== 5. Scroll-Triggered Silky Reveal (Bulletproof) ==============
 function initScrollReveal(): void {
-  const els = document.querySelectorAll('[data-reveal]');
+  const els = Array.from(document.querySelectorAll('[data-reveal]'));
   if (!els.length) return;
   if (isReducedMotion() || typeof IntersectionObserver === 'undefined') {
     els.forEach((el) => el.classList.add('is-visible'));
     return;
+  }
+
+  function revealInView() {
+    const vh = window.innerHeight || 900;
+    els.forEach((el) => {
+      if (el.classList.contains('is-visible')) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < vh + 60 && r.bottom > -60) {
+        el.classList.add('is-visible');
+      }
+    });
   }
 
   const io = new IntersectionObserver(
@@ -282,10 +293,12 @@ function initScrollReveal(): void {
         }
       });
     },
-    { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
+    { threshold: 0.01, rootMargin: '80px 0px 80px 0px' },
   );
 
   els.forEach((el) => io.observe(el));
+  window.addEventListener('scroll', revealInView, { passive: true });
+  requestAnimationFrame(revealInView);
 }
 
 // ============== 6. Unified Reading Shelf (阅读夹) ==============
