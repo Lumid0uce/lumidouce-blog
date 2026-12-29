@@ -13,7 +13,7 @@ const posts = defineCollection({
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     readingTime: z.string().default('4 min'),
-    palette: z.tuple([z.string(), z.string(), z.string()]).default(['#d8e2f3', '#b8c8e8', '#1b36b0']),
+    palette: z.tuple([z.string(), z.string(), z.string()]).default(['#fbf7fa', '#f294be', '#d84f89']),
   }),
 });
 
@@ -38,7 +38,18 @@ const projects = defineCollection({
     category: z.string(),
     summary: z.string(),
     stack: z.array(z.string()),
-    accent: z.string().default('#1b36b0'),
+    accent: z.string().default('#d84f89'),
+    portal: z
+      .object({
+        title: z.string(),
+        domain: z.string(),
+        image: z.string(),
+        caption: z.string(),
+        stamp: z.string(),
+        prefix: z.string(),
+        highlight: z.string(),
+      })
+      .optional(),
   }),
 });
 

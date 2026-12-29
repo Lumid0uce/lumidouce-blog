@@ -22,6 +22,15 @@ const projects = (await getCollection('projects'))
           target={p.data.url.startsWith('http') ? '_blank' : undefined}
           rel={p.data.url.startsWith('http') ? 'noreferrer' : undefined}
           data-focus-row
+          data-portal-trigger={p.data.portal ? '' : undefined}
+          data-portal-url={p.data.portal ? p.data.url : undefined}
+          data-portal-title={p.data.portal?.title}
+          data-portal-domain={p.data.portal?.domain}
+          data-portal-image={p.data.portal?.image}
+          data-portal-caption={p.data.portal?.caption}
+          data-portal-stamp={p.data.portal?.stamp}
+          data-portal-prefix={p.data.portal?.prefix}
+          data-portal-highlight={p.data.portal?.highlight}
           class="essay-row block border-b hairline"
         >
           <div class="essay-row-inner px-3 sm:px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start">

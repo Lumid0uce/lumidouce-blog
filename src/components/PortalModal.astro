@@ -1,0 +1,174 @@
+<!-- Dreamy Postcard Portal Transition Modal (Inspired by Starlight Transit Ticket) -->
+<div
+  id="portal-modal"
+  class="portal-backdrop fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-6"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="portal-title"
+>
+  <!-- Twinkling Starlight Sparkles scattered gently across the blurred backdrop -->
+  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <span class="portal-star" style="top:14%;left:18%;--s:14px;--d:0s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:22%;left:28%;--s:9px;--d:0.7s;--c:#ffffff;">✦</span>
+    <span class="portal-star" style="top:12%;left:42%;--s:11px;--d:1.3s;--c:#ffffff;">✦</span>
+    <span class="portal-star" style="top:18%;left:72%;--s:12px;--d:0.4s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:10%;left:88%;--s:9px;--d:1.8s;--c:#ffffff;">✦</span>
+    <span class="portal-star" style="top:42%;left:15%;--s:15px;--d:1.1s;--c:#ffffff;">✦</span>
+    <span class="portal-star" style="top:48%;left:77%;--s:14px;--d:0.5s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:64%;left:14%;--s:10px;--d:1.6s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:72%;left:23%;--s:12px;--d:0.9s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:78%;left:16%;--s:8px;--d:2.1s;--c:#ffffff;">✦</span>
+    <span class="portal-star" style="top:68%;left:84%;--s:11px;--d:0.3s;--c:#ffffff;">✦</span>
+    <span class="portal-star" style="top:84%;left:79%;--s:15px;--d:1.2s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:88%;left:66%;--s:9px;--d:0.8s;--c:#f7dfa2;">✦</span>
+    <span class="portal-star" style="top:34%;left:85%;--s:8px;--d:1.5s;--c:#ffffff;">✦</span>
+  </div>
+
+  <!-- Postcard Ticket Sheet -->
+  <div id="portal-card" class="portal-card relative z-10 w-full max-w-[500px] p-4 sm:p-5">
+    <!-- Top Header Rail: Site Title ··· ✦ ··· Domain -->
+    <div class="flex items-center gap-3 text-xs sm:text-[13px] mb-3.5 px-0.5">
+      <span class="flex items-center gap-1.5 font-cn-serif font-semibold ink-main shrink-0">
+        <span class="ink-accent text-xs">✦</span>
+        <span id="portal-title">昔涟 · Philia 093</span>
+      </span>
+      <span class="portal-dashed-rail flex-1">
+        <span class="ink-gold text-xs px-2">✦</span>
+      </span>
+      <span id="portal-domain" class="ink-muted shrink-0">philia-093.com</span>
+    </div>
+
+    <!-- Framed Postcard Illustration -->
+    <div class="relative overflow-hidden rounded-xl border hairline mb-3 bg-[var(--bg-2)] aspect-[2/1]">
+      <img
+        id="portal-img"
+        src="/images/philia-093-card.jpg"
+        alt="站点预览明信片"
+        class="w-full h-full object-cover object-center block select-none transition-transform duration-700 hover:scale-[1.03]"
+      />
+    </div>
+
+    <!-- Poetic Caption & Date Stamp -->
+    <div class="flex items-center justify-between text-xs ink-muted pb-3.5 mb-4 border-b hairline px-0.5">
+      <span id="portal-caption">花期未至，故事未完</span>
+      <span id="portal-stamp" class="tabular-nums">2027 · 09 · 01</span>
+    </div>
+
+    <!-- Highlighted Transit Copy -->
+    <p class="text-center text-sm sm:text-[15px] ink-main mb-5 leading-relaxed">
+      <span id="portal-prefix">正在准备跳转至 </span><span id="portal-highlight" class="portal-highlight font-medium">一起等到 2027.09.01 的昔涟小站</span>
+    </p>
+
+    <!-- Actions: Cancel / Proceed -->
+    <div class="grid grid-cols-[1fr_1.45fr] gap-3 text-sm">
+      <button
+        type="button"
+        id="portal-cancel-btn"
+        class="portal-btn-cancel py-2.5 rounded-xl font-medium cursor-pointer"
+      >
+        取消
+      </button>
+      <a
+        id="portal-go-btn"
+        href="https://philia-093.com"
+        target="_blank"
+        rel="noreferrer"
+        class="portal-btn-go py-2.5 rounded-xl font-medium text-center cursor-pointer"
+      >
+        确定前往
+      </a>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var modal = document.getElementById('portal-modal');
+    var card = document.getElementById('portal-card');
+    var titleEl = document.getElementById('portal-title');
+    var domainEl = document.getElementById('portal-domain');
+    var imgEl = document.getElementById('portal-img');
+    var captionEl = document.getElementById('portal-caption');
+    var stampEl = document.getElementById('portal-stamp');
+    var prefixEl = document.getElementById('portal-prefix');
+    var highlightEl = document.getElementById('portal-highlight');
+    var cancelBtn = document.getElementById('portal-cancel-btn');
+    var goBtn = document.getElementById('portal-go-btn');
+
+    if (!modal || !card) return;
+
+    function openPortal(data) {
+      if (titleEl && data.title) titleEl.textContent = data.title;
+      if (domainEl && data.domain) domainEl.textContent = data.domain;
+      if (imgEl && data.image) imgEl.src = data.image;
+      if (captionEl && data.caption) captionEl.textContent = data.caption;
+      if (stampEl && data.stamp) stampEl.textContent = data.stamp;
+      if (prefixEl && data.prefix) prefixEl.textContent = data.prefix;
+      if (highlightEl && data.highlight) highlightEl.textContent = data.highlight;
+      if (goBtn && data.url) goBtn.href = data.url;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // Re-trigger highlighter sweep cleanly
+      if (highlightEl) {
+        highlightEl.classList.remove('is-swept');
+        void highlightEl.offsetWidth;
+        highlightEl.classList.add('is-swept');
+      }
+
+      if (window.__playCue) window.__playCue('press');
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        modal.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 240,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        });
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(18px) scale(0.96)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' },
+          ],
+          { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
+    }
+
+    function closePortal() {
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    window.__openPortal = openPortal;
+
+    // Intercept any link/button carrying data-portal-trigger
+    document.addEventListener('click', function (e) {
+      var trigger = e.target && e.target.closest && e.target.closest('[data-portal-trigger]');
+      if (!trigger) return;
+      e.preventDefault();
+      openPortal({
+        url: trigger.getAttribute('data-portal-url') || trigger.getAttribute('href') || 'https://philia-093.com',
+        title: trigger.getAttribute('data-portal-title') || '昔涟 · Philia 093',
+        domain: trigger.getAttribute('data-portal-domain') || 'philia-093.com',
+        image: trigger.getAttribute('data-portal-image') || '/images/philia-093-card.jpg',
+        caption: trigger.getAttribute('data-portal-caption') || '花期未至，故事未完',
+        stamp: trigger.getAttribute('data-portal-stamp') || '2027 · 09 · 01',
+        prefix: trigger.getAttribute('data-portal-prefix') || '正在准备跳转至 ',
+        highlight: trigger.getAttribute('data-portal-highlight') || '一起等到 2027.09.01 的昔涟小站',
+      });
+    });
+
+    cancelBtn && cancelBtn.addEventListener('click', closePortal);
+    goBtn && goBtn.addEventListener('click', function () {
+      if (window.__playCue) window.__playCue('confirm');
+      setTimeout(closePortal, 120);
+    });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closePortal();
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePortal();
+    });
+  })();
+</script>

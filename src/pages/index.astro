@@ -248,6 +248,15 @@ const formatMomentDate = (d: Date) =>
             target={proj.data.url.startsWith('http') ? '_blank' : undefined}
             rel={proj.data.url.startsWith('http') ? 'noreferrer' : undefined}
             data-focus-row
+            data-portal-trigger={proj.data.portal ? '' : undefined}
+            data-portal-url={proj.data.portal ? proj.data.url : undefined}
+            data-portal-title={proj.data.portal?.title}
+            data-portal-domain={proj.data.portal?.domain}
+            data-portal-image={proj.data.portal?.image}
+            data-portal-caption={proj.data.portal?.caption}
+            data-portal-stamp={proj.data.portal?.stamp}
+            data-portal-prefix={proj.data.portal?.prefix}
+            data-portal-highlight={proj.data.portal?.highlight}
             class="essay-row block border-b hairline"
           >
             <div class="essay-row-inner px-4 py-5">

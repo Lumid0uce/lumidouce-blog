@@ -1,0 +1,21 @@
+{
+  "order": 2,
+  "code": "P—02",
+  "name": "Philia 093",
+  "domain": "philia-093.com",
+  "url": "https://philia-093.com",
+  "status": "ONLINE",
+  "category": "Fan Project",
+  "summary": "一起等到 2027.09.01 — 昔涟（Philia-093）同人企划倒计时、对话、留言板与画廊小站。",
+  "stack": ["Philia-093", "昔涟", "倒计时小站"],
+  "accent": "#d84f89",
+  "portal": {
+    "title": "昔涟 · Philia 093",
+    "domain": "philia-093.com",
+    "image": "/images/philia-093-card.jpg",
+    "caption": "花期未至，故事未完",
+    "stamp": "2027 · 09 · 01",
+    "prefix": "正在准备跳转至 ",
+    "highlight": "一起等到 2027.09.01 的昔涟小站"
+  }
+}
