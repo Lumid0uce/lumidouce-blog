@@ -86,9 +86,15 @@ function runViewSweep(reverse: boolean, mutate: () => void): void {
 export function toggleTheme(): void {
   const cur = document.documentElement.dataset.theme || 'light';
   const next = cur === 'dark' ? 'light' : 'dark';
+  const isDark = next === 'dark';
   playCue('switch');
   runViewSweep(next === 'light', () => {
     document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = isDark ? 'only dark' : 'only light';
+    const mcs = document.getElementById('meta-color-scheme');
+    if (mcs) mcs.setAttribute('content', isDark ? 'only dark' : 'only light');
+    const mtc = document.getElementById('meta-theme-color');
+    if (mtc) mtc.setAttribute('content', isDark ? '#14111d' : '#fcf9fb');
     try { localStorage.setItem('lumidouce:theme', next); } catch {}
     syncUI();
     window.dispatchEvent(new CustomEvent('lumidouce:visualchange'));
@@ -375,9 +381,15 @@ function initBookmarks(): void {
 
 export function syncUI(): void {
   const th = document.documentElement.dataset.theme || 'light';
+  const isDark = th === 'dark';
   const sound = isSoundOn();
+  document.documentElement.style.colorScheme = isDark ? 'only dark' : 'only light';
+  const mcs = document.getElementById('meta-color-scheme');
+  if (mcs) mcs.setAttribute('content', isDark ? 'only dark' : 'only light');
+  const mtc = document.getElementById('meta-theme-color');
+  if (mtc) mtc.setAttribute('content', isDark ? '#14111d' : '#fcf9fb');
   document.querySelectorAll('[data-theme-label]').forEach((el) => {
-    el.textContent = th === 'dark' ? '星穹' : '晨星';
+    el.textContent = isDark ? '星穹' : '晨星';
   });
   document.querySelectorAll('[data-sound-label]').forEach((el) => {
     el.textContent = sound ? '轻音 开' : '轻音 关';

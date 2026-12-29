@@ -78,15 +78,39 @@ html[data-theme="dark"] {
 html {
   background-color: var(--bg);
   color: var(--ink);
-  color-scheme: light;
+  color-scheme: only light;
+  forced-color-adjust: none;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[data-theme="light"] {
+  color-scheme: only light;
+  forced-color-adjust: none;
+}
+
 html[data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;
+  forced-color-adjust: none;
+}
+
+/* Override giscus default.css color-scheme so iframe never falls back to OS theme */
+html[data-theme="light"] .giscus-frame {
+  color-scheme: only light !important;
+}
+html[data-theme="dark"] .giscus-frame {
+  color-scheme: only dark !important;
+}
+
+.mobile-nav-backdrop {
+  background-color: rgba(252, 249, 251, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html[data-theme="dark"] .mobile-nav-backdrop {
+  background-color: rgba(20, 17, 29, 0.72);
 }
 
 body {
