@@ -18,9 +18,12 @@ const posts = defineCollection({
     title: z.string(),
     subtitle: z.string(),
     date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
     category: z.string(),
     tags: z.array(z.string()).default([]),
     summary: z.string(),
+    series: z.string().optional(),
+    seriesOrder: z.number().optional(),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     readingTime: z.string().default('4 min'),
@@ -62,9 +65,28 @@ const friends = defineCollection({
     role: z.string().default('友链'),
     domain: z.string(),
     url: z.string(),
+    rss: z.string().optional(),
     description: z.string(),
     portal: portalSchema,
   }),
 });
 
-export const collections = { posts, moments, projects, friends };
+const collection = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/collection' }),
+  schema: z.object({
+    order: z.number(),
+    title: z.string(),
+    originalTitle: z.string().optional(),
+    kind: z.enum(['anime', 'game', 'book', 'music']).default('anime'),
+    status: z.enum(['doing', 'done', 'wish']).default('done'),
+    rating: z.number().min(0).max(5).default(0),
+    cover: z.string().optional(),
+    year: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    note: z.string(),
+    url: z.string().optional(),
+    portal: portalSchema.optional(),
+  }),
+});
+
+export const collections = { posts, moments, projects, friends, collection };

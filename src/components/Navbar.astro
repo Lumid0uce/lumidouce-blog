@@ -2,15 +2,16 @@
 import { getCollection } from 'astro:content';
 
 interface Props {
-  activeNav?: 'home' | 'posts' | 'moments' | 'projects' | 'about';
+  activeNav?: 'home' | 'posts' | 'moments' | 'projects' | 'collection' | 'about';
 }
 
 const { activeNav = 'home' } = Astro.props;
 
-const [posts, moments, projects] = await Promise.all([
+const [posts, moments, projects, shelf] = await Promise.all([
   getCollection('posts', ({ data }) => !data.draft),
   getCollection('moments'),
   getCollection('projects'),
+  getCollection('collection'),
 ]);
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -20,6 +21,7 @@ const navItems = [
   { id: 'posts', href: '/posts', label: '手记', count: pad(posts.length) },
   { id: 'moments', href: '/moments', label: '说说', count: pad(moments.length) },
   { id: 'projects', href: '/projects', label: '项目', count: pad(projects.length) },
+  { id: 'collection', href: '/collection', label: '书影', count: pad(shelf.length) },
   { id: 'about', href: '/about', label: '关于', count: null },
 ] as const;
 ---

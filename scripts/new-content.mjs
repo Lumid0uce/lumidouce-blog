@@ -96,10 +96,32 @@ mood: "柔灯夜色"
   };
   fs.writeFileSync(target, JSON.stringify(payload, null, 2) + '\n', 'utf8');
   console.log(`已创建友链: ${path.relative(root, target)}`);
+} else if (kind === 'media') {
+  const title = rawArg || '新收藏作品';
+  const dir = path.join(root, 'src/content/collection');
+  fs.mkdirSync(dir, { recursive: true });
+  const existing = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
+  const order = existing.length + 1;
+  const slug = toSlug(title, `media-${order}`);
+  const target = ensureUniquePath(dir, `${pad(order)}-${slug}`, '.json');
+  const payload = {
+    order,
+    title,
+    originalTitle: '',
+    kind: 'anime',
+    status: 'doing',
+    rating: 5,
+    year: String(y),
+    tags: ['追番'],
+    note: '写一句你对这部作品的短评。',
+  };
+  fs.writeFileSync(target, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  console.log(`已创建书影条目: ${path.relative(root, target)}`);
 } else {
   console.log('用法:');
   console.log('  pnpm new:post "文章标题"');
   console.log('  pnpm new:moment "标签"');
   console.log('  pnpm new:friend "站点名称"');
+  console.log('  pnpm new:media "作品名称"');
   process.exit(1);
 }

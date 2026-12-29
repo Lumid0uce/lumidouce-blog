@@ -7,17 +7,32 @@ export async function getStaticPaths() {
   const posts = (await getCollection('posts', ({ data }) => !data.draft))
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-  return posts.map((post, idx) => ({
-    params: { id: post.id },
-    props: {
-      post,
-      newerPost: idx > 0 ? posts[idx - 1] : null,
-      olderPost: idx < posts.length - 1 ? posts[idx + 1] : null,
-    },
-  }));
+  return posts.map((post, idx) => {
+    const seriesName = post.data.series;
+    const seriesPosts = seriesName
+      ? posts
+          .filter((p) => p.data.series === seriesName)
+          .sort((a, b) => {
+            const oa = a.data.seriesOrder ?? 999;
+            const ob = b.data.seriesOrder ?? 999;
+            if (oa !== ob) return oa - ob;
+            return a.data.date.valueOf() - b.data.date.valueOf();
+          })
+      : [];
+
+    return {
+      params: { id: post.id },
+      props: {
+        post,
+        newerPost: idx > 0 ? posts[idx - 1] : null,
+        olderPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+        seriesPosts,
+      },
+    };
+  });
 }
 
-const { post, newerPost, olderPost } = Astro.props;
+const { post, newerPost, olderPost, seriesPosts } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth <= 3);
 const dialCount = 24;
@@ -25,12 +40,14 @@ const dialCount = 24;
 const formatDate = (d: Date) =>
   `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
 const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMonth() + 1).padStart(2, '0')}-${String(post.data.date.getDate()).padStart(2, '0')}`;
+const currentSeriesIdx = seriesPosts.findIndex((p) => p.id === post.id);
 ---
 
 <BaseLayout
   title={`${post.data.title} — Lumidouce`}
   description={post.data.summary}
   activeNav="posts"
+  image={`/og/${post.id}.png`}
   type="article"
   publishedTime={post.data.date.toISOString()}
   tags={post.data.tags}
@@ -43,9 +60,25 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
   <article class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-20" data-pagefind-body>
     <!-- Clean Article Header -->
     <div class="max-w-[720px] mx-auto mb-12 anim-rise">
-      <a href="/posts" class="text-xs ink-muted hover:ink-accent transition-colors inline-block mb-8">
+      <a
+        href="/posts"
+        data-pagefind-ignore
+        class="text-xs ink-muted hover:ink-accent transition-colors inline-block mb-8"
+      >
         返回文章列表
       </a>
+
+      {post.data.series && (
+        <div class="flex items-center gap-2 text-xs ink-accent mb-3">
+          <span>✦</span>
+          <span>合集 · {post.data.series}</span>
+          {seriesPosts.length > 1 && currentSeriesIdx >= 0 && (
+            <span class="ink-muted tabular-nums">
+              （第 {currentSeriesIdx + 1} / {seriesPosts.length} 篇）
+            </span>
+          )}
+        </div>
+      )}
 
       <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold leading-[1.35] tracking-tight mb-4">
         {post.data.title}
@@ -64,7 +97,7 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
         )}
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 pt-4 border-t hairline text-xs">
+      <div class="flex flex-wrap items-center gap-2 pt-4 border-t hairline text-xs" data-pagefind-ignore>
         <button
           type="button"
           data-bookmark-btn
@@ -90,7 +123,7 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
 
     <!-- 3-Column Reading Layout: TOC · Prose · Vernier Dial -->
     <div class="grid grid-cols-1 xl:grid-cols-[190px_minmax(0,720px)_88px] justify-center gap-8 xl:gap-12 items-start">
-      <aside class="hidden xl:block sticky top-28">
+      <aside class="hidden xl:block sticky top-28" data-pagefind-ignore>
         {tocHeadings.length > 0 && (
           <div>
             <div class="text-xs font-medium ink-muted mb-3">目录</div>
@@ -112,15 +145,79 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
       </aside>
 
       <div class="w-full max-w-[720px] mx-auto">
+        <!-- Optional Series Navigation Box -->
+        {post.data.series && seriesPosts.length > 1 && (
+          <aside class="mb-10 p-5 rounded-2xl border hairline surface-glass" data-pagefind-ignore>
+            <div class="flex items-center justify-between text-xs mb-3 pb-2.5 border-b hairline">
+              <span class="font-cn-serif font-semibold ink-main flex items-center gap-1.5">
+                <span class="ink-gold">✦</span>
+                <span>系列合集 · {post.data.series}</span>
+              </span>
+              <span class="ink-muted tabular-nums">共 {seriesPosts.length} 篇</span>
+            </div>
+            <ol class="space-y-1.5 text-xs sm:text-[13px]">
+              {seriesPosts.map((sp, i) => {
+                const isCur = sp.id === post.id;
+                return (
+                  <li>
+                    {isCur ? (
+                      <div class="px-2.5 py-1.5 rounded-xl accent-soft-fill ink-accent font-medium flex items-center gap-2">
+                        <span class="tabular-nums opacity-75">{String(i + 1).padStart(2, '0')}</span>
+                        <span class="truncate">{sp.data.title}</span>
+                        <span class="ml-auto text-[11px] shrink-0">当前阅读</span>
+                      </div>
+                    ) : (
+                      <a
+                        href={`/posts/${sp.id}`}
+                        class="px-2.5 py-1.5 rounded-xl hover:bg-[var(--bg-2)] ink-soft hover:ink-main transition-colors flex items-center gap-2"
+                      >
+                        <span class="tabular-nums ink-muted">{String(i + 1).padStart(2, '0')}</span>
+                        <span class="truncate">{sp.data.title}</span>
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </aside>
+        )}
+
         <div class="prose-lumidouce" id="article-prose">
           <Content />
+        </div>
+
+        <!-- Quiet Editorial Colophon / License Strip -->
+        <div
+          class="mt-14 p-4 sm:p-5 rounded-2xl border hairline surface-glass flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ink-muted"
+          data-pagefind-ignore
+        >
+          <div class="space-y-1">
+            <div class="ink-main font-medium flex items-center gap-1.5">
+              <span class="ink-gold">✦</span>
+              <span>柔灯尾签</span>
+            </div>
+            <div class="tabular-nums leading-relaxed">
+              发布于 {formatDate(post.data.date)}
+              {post.data.updated && <span> · 更新于 {formatDate(post.data.updated)}</span>}
+              <span> · 采用 CC BY-NC-SA 4.0 许可，转载请注明出处。</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="copy-cite-btn"
+            data-cite-title={post.data.title}
+            class="soft-btn px-3.5 py-1.5 shrink-0"
+          >
+            复制引用
+          </button>
         </div>
 
         <!-- Adjacent Posts Navigation -->
         {(newerPost || olderPost) && (
           <nav
             aria-label="上下篇手记"
-            class="mt-16 pt-8 border-t hairline grid grid-cols-1 sm:grid-cols-2 gap-4"
+            data-pagefind-ignore
+            class="mt-8 pt-8 border-t hairline grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
             {newerPost ? (
               <a
@@ -152,13 +249,13 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
           </nav>
         )}
 
-        <div id="discussion">
+        <div id="discussion" data-pagefind-ignore>
           <Giscus slug={post.id} />
         </div>
       </div>
 
       <!-- Quiet Minimalist Vernier Dial -->
-      <aside class="hidden xl:flex flex-col items-end sticky top-28">
+      <aside class="hidden xl:flex flex-col items-end sticky top-28" data-pagefind-ignore>
         <div class="text-[11px] ink-muted tabular-nums mb-2" id="dial-pct">0%</div>
         <div class="read-dial" id="read-dial" title="上下拖动标尺浏览进度">
           {Array.from({ length: dialCount }).map((_, idx) => (
@@ -256,6 +353,18 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
         });
       }
 
+      var citeBtn = document.getElementById('copy-cite-btn');
+      if (citeBtn) {
+        citeBtn.addEventListener('click', function () {
+          var title = citeBtn.getAttribute('data-cite-title') || document.title;
+          var cite = '「' + title + '」 — Lumidouce (' + window.location.href + ')';
+          navigator.clipboard && navigator.clipboard.writeText(cite).catch(function () {});
+          if (window.__playCue) window.__playCue('confirm');
+          citeBtn.textContent = '已复制引用';
+          setTimeout(function () { citeBtn.textContent = '复制引用'; }, 1500);
+        });
+      }
+
       // Persisted reading font size
       var sizeBtn = document.getElementById('font-size-btn');
       var sizeLabel = document.getElementById('font-size-label');
@@ -294,6 +403,7 @@ const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMo
 
           var head = document.createElement('div');
           head.className = 'code-frame-head';
+          head.setAttribute('data-pagefind-ignore', '');
 
           var badge = document.createElement('span');
           badge.className = 'code-frame-lang';

@@ -162,9 +162,11 @@ function initVeilNavigation(): void {
               ? 'Moments'
               : dest.pathname.startsWith('/projects')
                 ? 'Works'
-                : dest.pathname.startsWith('/about')
-                  ? 'About'
-                  : 'Lumidouce';
+                : dest.pathname.startsWith('/collection')
+                  ? 'Collection'
+                  : dest.pathname.startsWith('/about')
+                    ? 'About'
+                    : 'Lumidouce';
 
     try { sessionStorage.setItem(VEIL_FLAG, label); } catch {}
     void playVeil('cover', label).then(() => {
@@ -382,6 +384,47 @@ export function syncUI(): void {
   });
 }
 
+function initProseExtras(): void {
+  // Tap / keyboard toggle for spoiler masks
+  function toggleSpoiler(sp: Element) {
+    const revealed = sp.classList.toggle('is-revealed');
+    sp.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+  }
+  document.addEventListener('click', (e) => {
+    const sp = (e.target as HTMLElement | null)?.closest('.lm-spoiler');
+    if (!sp) return;
+    toggleSpoiler(sp);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const sp = (e.target as HTMLElement | null)?.closest('.lm-spoiler');
+    if (!sp) return;
+    e.preventDefault();
+    toggleSpoiler(sp);
+  });
+
+  // Optional live GitHub repo card enrichment (gracefully skips on rate limit/offline)
+  document.querySelectorAll<HTMLElement>('[data-github-repo]').forEach((card) => {
+    const repo = card.dataset.githubRepo;
+    if (!repo) return;
+    fetch(`https://api.github.com/repos/${repo}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { stargazers_count?: number; language?: string; description?: string } | null) => {
+        if (!data) return;
+        const metaEl = card.querySelector('[data-gh-meta]');
+        const parts: string[] = [];
+        if (data.language) parts.push(data.language);
+        if (typeof data.stargazers_count === 'number') parts.push(`✦ ${data.stargazers_count}`);
+        if (metaEl && parts.length) metaEl.textContent = parts.join(' · ');
+        const descEl = card.querySelector('[data-gh-desc]');
+        if (descEl && data.description && descEl.textContent === '点击前往 GitHub 查看源码与最新动态') {
+          descEl.textContent = data.description;
+        }
+      })
+      .catch(() => {});
+  });
+}
+
 export function bootMotion(): void {
   const win = window as unknown as Record<string, unknown>;
   win.__toggleLumidouceTheme = toggleTheme;
@@ -395,6 +438,7 @@ export function bootMotion(): void {
   initFocusRails();
   initScrollReveal();
   initBookmarks();
+  initProseExtras();
 }
 
 bootMotion();

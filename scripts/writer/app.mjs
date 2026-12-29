@@ -71,8 +71,31 @@ function renderMarkdownWithMath(raw) {
     return `@@KATEX_INLINE_${idx}@@`;
   });
 
+  // Preview directives ::github{...} and ::card{...}
+  text = text.replace(/^::github\{([^}]+)\}$/gm, (_, rawAttrs) => {
+    const repo = (rawAttrs.match(/repo\s*=\s*"([^"]+)"/) || [])[1] || '';
+    const desc = (rawAttrs.match(/desc\s*=\s*"([^"]+)"/) || [])[1] || 'GitHub 仓库卡片预览';
+    if (!repo) return _;
+    const idx = blocks.length;
+    blocks.push(
+      `<div class="lm-embed-card"><div class="lm-embed-head"><span class="lm-embed-badge"><span class="ink-gold">✦</span> GitHub 仓库</span><span>github.com</span></div><div class="lm-embed-title">${repo}</div><div class="lm-embed-desc">${desc}</div></div>`,
+    );
+    return `\n@@KATEX_BLOCK_${idx}@@\n`;
+  });
+
   let html = marked.parse(text, { breaks: true, gfm: true });
-  html = String(html).replace(/@@KATEX_(?:BLOCK|INLINE)_(\d+)@@/g, (_, i) => blocks[Number(i)] || '');
+  // Preview callouts > [!TIP]
+  html = String(html).replace(
+    /<blockquote>\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:[ \t]+([^<\n]*))?(?:<br\s*\/?>|\n)?([\s\S]*?)<\/blockquote>/gi,
+    (_, k, title, rest) => {
+      const labels = { note: '笔记', tip: '小贴士', important: '要点', warning: '提醒', caution: '注意' };
+      const kind = k.toLowerCase();
+      return `<aside class="lm-callout lm-callout-${kind}"><div class="lm-callout-title"><span class="lm-callout-star">✦</span><span>${(title || '').trim() || labels[kind]}</span></div><div class="lm-callout-body"><p>${rest}</div></aside>`;
+    },
+  );
+  // Preview spoilers ||text||
+  html = html.replace(/\|\|([^|\n<]+?)\|\|/g, '<span class="lm-spoiler" tabindex="0">$1</span>');
+  html = html.replace(/@@KATEX_(?:BLOCK|INLINE)_(\d+)@@/g, (_, i) => blocks[Number(i)] || '');
   return html;
 }
 
@@ -124,6 +147,7 @@ function resetEditor() {
   if ($('f-tags')) $('f-tags').value = '';
   if ($('f-date')) $('f-date').value = todayStr();
   if ($('f-summary')) $('f-summary').value = '';
+  if ($('f-series')) $('f-series').value = '';
   if ($('f-featured')) $('f-featured').checked = false;
   if ($('f-draft')) $('f-draft').checked = false;
   if ($('m-tag')) $('m-tag').value = '日常';
@@ -190,6 +214,7 @@ async function loadFile(kind, file) {
       $('f-tags').value = Array.isArray(data.meta.tags) ? data.meta.tags.join(', ') : data.meta.tags || '';
       $('f-date').value = String(data.meta.date || todayStr()).slice(0, 10);
       $('f-summary').value = data.meta.summary || '';
+      if ($('f-series')) $('f-series').value = data.meta.series || '';
       $('f-featured').checked = Boolean(data.meta.featured);
       $('f-draft').checked = Boolean(data.meta.draft);
       if (previewLink) previewLink.href = `/posts/${data.slug}`;
@@ -223,6 +248,7 @@ async function saveCurrent() {
           tags: $('f-tags')?.value,
           date: $('f-date')?.value || todayStr(),
           summary: $('f-summary')?.value,
+          series: $('f-series')?.value,
           featured: $('f-featured')?.checked,
           draft: $('f-draft')?.checked,
           body,

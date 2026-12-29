@@ -204,6 +204,8 @@ export function localWriterPlugin() {
                     .filter(Boolean);
               const featured = Boolean(payload.featured);
               const draft = Boolean(payload.draft);
+              const series = String(payload.series || '').trim();
+              const seriesOrder = Number(payload.seriesOrder);
               const readingTime = String(payload.readingTime || '').trim() || estimateReadingTime(body);
               const slug = sanitizeSlug(payload.slug || title, `${date}-note`);
               const fileName = `${slug}.md`;
@@ -211,13 +213,16 @@ export function localWriterPlugin() {
               if (!target) return sendJson(res, 400, { ok: false, error: '文件名不合法' });
 
               fs.mkdirSync(POSTS_DIR, { recursive: true });
+              const seriesLines = series
+                ? `\nseries: ${yamlStr(series)}${!Number.isNaN(seriesOrder) && seriesOrder > 0 ? `\nseriesOrder: ${seriesOrder}` : ''}`
+                : '';
               const md = `---
 title: ${yamlStr(title)}
 subtitle: ${yamlStr(subtitle)}
 date: ${date}
 category: ${yamlStr(category)}
 tags: [${tags.map(yamlStr).join(', ')}]
-summary: ${yamlStr(summary)}
+summary: ${yamlStr(summary)}${seriesLines}
 featured: ${featured}
 draft: ${draft}
 readingTime: ${yamlStr(readingTime)}

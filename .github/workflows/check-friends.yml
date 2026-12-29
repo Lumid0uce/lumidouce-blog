@@ -1,0 +1,91 @@
+name: Weekly Friends Link Check
+
+on:
+  schedule:
+    # Every Monday at 02:00 UTC (10:00 Beijing Time)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-friends:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Probe friend sites
+        id: probe
+        run: |
+          node scripts/check-friends.mjs --json > friends-report.json
+          cat friends-report.json
+
+      - name: Report unreachable links via GitHub Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const report = JSON.parse(fs.readFileSync('friends-report.json', 'utf8'));
+            const label = 'friends-check';
+            const title = '友链巡检：检测到暂时无法访问的站点';
+
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: label,
+            });
+
+            if (report.failed.length > 0) {
+              const rows = report.failed
+                .map((f) => `- **${f.name}** (${f.url}) — \`${f.error || '访问失败'}\`（文件：\`src/content/friends/${f.file}\`）`)
+                .join('\n');
+              const body = `定时巡检共检查 **${report.checked}** 个友链站点，以下 **${report.failed.length}** 个暂时无法访问：\n\n${rows}\n\n> 如已恢复或更换域名，可更新对应 JSON 或手动关闭此 Issue。`;
+
+              if (existing.data.length > 0) {
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.data[0].number,
+                  body,
+                });
+              } else {
+                try {
+                  await github.rest.issues.createLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    name: label,
+                    color: 'd84f89',
+                    description: 'Automated friend link availability alerts',
+                  });
+                } catch {}
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title,
+                  body,
+                  labels: [label],
+                });
+              }
+            } else if (existing.data.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.data[0].number,
+                body: `最新一轮巡检全部 **${report.checked}** 个友链均已恢复正常访问，自动关闭此提醒。`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.data[0].number,
+                state: 'closed',
+              });
+            }

@@ -14,6 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/posts', lastmod: iso(latestDate), priority: '0.9' },
     { path: '/moments', lastmod: iso(latestDate), priority: '0.8' },
     { path: '/projects', lastmod: iso(latestDate), priority: '0.8' },
+    { path: '/collection', lastmod: iso(latestDate), priority: '0.8' },
     { path: '/about', lastmod: iso(latestDate), priority: '0.8' },
   ];
 

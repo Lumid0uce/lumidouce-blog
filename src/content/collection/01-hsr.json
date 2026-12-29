@@ -1,0 +1,23 @@
+{
+  "order": 1,
+  "title": "崩坏：星穹铁道",
+  "originalTitle": "Honkai: Star Rail",
+  "kind": "game",
+  "status": "doing",
+  "rating": 5,
+  "cover": "/images/philia-093-card.jpg",
+  "year": "2023",
+  "tags": ["银河冒险", "翁法罗斯", "昔涟"],
+  "note": "花期未至，故事未完——专门为昔涟搭了倒计时小站 Philia 093，一起等到 2027.09.01。",
+  "url": "https://philia-093.com",
+  "portal": {
+    "title": "昔涟 · Philia 093",
+    "domain": "philia-093.com",
+    "image": "/images/philia-093-card.jpg",
+    "caption": "花期未至，故事未完",
+    "stamp": "2027 · 09 · 01",
+    "countdown": "2027-09-01",
+    "prefix": "正在准备跳转至 ",
+    "highlight": "一起等到 2027.09.01 的昔涟小站"
+  }
+}

@@ -11,9 +11,12 @@
         id="search-input"
         type="text"
         autocomplete="off"
-        placeholder="搜索文章、说说或项目..."
+        placeholder="全文检索手记正文、说说、项目或书影..."
         class="w-full bg-transparent text-sm focus:outline-none"
       />
+      <span id="search-engine-badge" class="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full surface-subtle ink-muted shrink-0">
+        索引
+      </span>
       <button
         type="button"
         id="search-close-btn"
@@ -23,7 +26,7 @@
       </button>
     </div>
 
-    <div id="search-results" class="max-h-[52vh] overflow-y-auto divide-y hairline"></div>
+    <div id="search-results" class="max-h-[54vh] overflow-y-auto divide-y hairline"></div>
   </div>
 </div>
 
@@ -33,10 +36,14 @@
     var sheet = document.getElementById('search-sheet');
     var input = document.getElementById('search-input');
     var resultsEl = document.getElementById('search-results');
+    var badgeEl = document.getElementById('search-engine-badge');
     var closeBtn = document.getElementById('search-close-btn');
     var cache = null;
+    var pagefindApi = null;
+    var pagefindTried = false;
+    var searchSeq = 0;
 
-    var kindMap = { ESSAY: '文章', NOTE: '说说', WORK: '项目' };
+    var kindMap = { ESSAY: '手记', NOTE: '说说', WORK: '项目', SHELF: '书影' };
 
     function escapeHtml(s) {
       return String(s)
@@ -46,7 +53,31 @@
         .replace(/"/g, '&quot;');
     }
 
-    async function loadIndex() {
+    function sanitizeExcerpt(html) {
+      // Allow only Pagefind's <mark> highlight tags
+      return escapeHtml(String(html || ''))
+        .replace(/&lt;mark&gt;/g, '<mark class="search-mark">')
+        .replace(/&lt;\/mark&gt;/g, '</mark>');
+    }
+
+    async function loadPagefind() {
+      if (pagefindTried) return pagefindApi;
+      pagefindTried = true;
+      try {
+        var mod = await import('/pagefind/pagefind.js');
+        if (mod && typeof mod.search === 'function') {
+          if (typeof mod.init === 'function') await mod.init();
+          pagefindApi = mod;
+          if (badgeEl) badgeEl.textContent = '全文引擎';
+        }
+      } catch (e) {
+        pagefindApi = null;
+        if (badgeEl) badgeEl.textContent = '本地索引';
+      }
+      return pagefindApi;
+    }
+
+    async function loadFallbackIndex() {
       if (cache) return cache;
       try {
         var res = await fetch('/search.json');
@@ -57,12 +88,81 @@
       return cache;
     }
 
+    function labelForUrl(url) {
+      if (!url) return '页面';
+      if (url.indexOf('/posts/') === 0) return '手记';
+      if (url.indexOf('/moments') === 0) return '说说';
+      if (url.indexOf('/projects') === 0) return '项目';
+      if (url.indexOf('/collection') === 0) return '书影';
+      if (url.indexOf('/about') === 0) return '关于';
+      return '页面';
+    }
+
     async function renderResults() {
-      var list = await loadIndex();
-      var q = (input.value || '').trim().toLowerCase();
+      var seq = ++searchSeq;
+      var q = (input.value || '').trim();
+
+      // Use Pagefind full-text engine in production when query is non-empty
+      if (q.length > 0) {
+        var pf = await loadPagefind();
+        if (seq !== searchSeq) return;
+        if (pf) {
+          try {
+            var res = await pf.search(q);
+            if (seq !== searchSeq) return;
+            if (res && Array.isArray(res.results) && res.results.length > 0) {
+              var sliced = await Promise.all(
+                res.results.slice(0, 10).map(function (r) { return r.data(); })
+              );
+              if (seq !== searchSeq) return;
+              resultsEl.innerHTML = sliced
+                .map(function (item) {
+                  var title = (item.meta && item.meta.title) || item.url;
+                  var cleanTitle = title.replace(/\s*—\s*Lumidouce$/, '');
+                  return (
+                    '<a href="' +
+                    escapeHtml(item.url) +
+                    '" class="block px-5 py-3.5 hover:bg-[var(--accent-soft)] transition-colors">' +
+                    '<div class="flex items-baseline justify-between gap-4">' +
+                    '<span class="text-sm font-medium truncate">' +
+                    escapeHtml(cleanTitle) +
+                    '</span>' +
+                    '<span class="text-xs ink-muted shrink-0">' +
+                    escapeHtml(labelForUrl(item.url)) +
+                    '</span>' +
+                    '</div>' +
+                    '<p class="text-xs ink-muted line-clamp-2 mt-1 leading-relaxed">' +
+                    sanitizeExcerpt(item.excerpt) +
+                    '</p>' +
+                    '</a>'
+                  );
+                })
+                .join('');
+              return;
+            }
+          } catch (e) {}
+        }
+      }
+
+      // Initial browse or dev fallback with full-body JSON matching
+      var list = await loadFallbackIndex();
+      if (seq !== searchSeq) return;
+      var ql = q.toLowerCase();
       var matched = list.filter(function (item) {
-        if (!q) return true;
-        return (item.title + ' ' + item.subtitle + ' ' + item.summary + ' ' + item.tags.join(' ')).toLowerCase().includes(q);
+        if (!ql) return true;
+        return (
+          item.title +
+          ' ' +
+          item.subtitle +
+          ' ' +
+          item.summary +
+          ' ' +
+          (item.body || '') +
+          ' ' +
+          (item.tags || []).join(' ')
+        )
+          .toLowerCase()
+          .includes(ql);
       });
 
       if (!matched.length) {
@@ -102,7 +202,8 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       input.value = '';
-      renderResults();
+      void loadPagefind();
+      void renderResults();
       if (sheet) {
         sheet.animate(
           [{ opacity: 0, transform: 'translateY(10px) scale(0.98)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
@@ -121,7 +222,7 @@
 
     window.__openSearch = openSearch;
 
-    input && input.addEventListener('input', renderResults);
+    input && input.addEventListener('input', function () { void renderResults(); });
     closeBtn && closeBtn.addEventListener('click', closeSearch);
     modal &&
       modal.addEventListener('click', function (e) {

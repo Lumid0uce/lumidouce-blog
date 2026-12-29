@@ -33,6 +33,11 @@ src/content/
 └── projects/   # 项目导航清单
 ```
 
-平时在本地编辑器或 Obsidian 写完，推送到 GitHub 后由 **Cloudflare Workers** 自动构建发布；评论区依托 GitHub Discussions 由 **Giscus** 驱动，点击右上角 **晨星 / 星穹** 即可切换阅读光影。
+平时在本地编辑器、Obsidian 或内置写作台写完，推送到 GitHub 后由 **Cloudflare Workers** 自动构建发布；评论区依托 GitHub Discussions 由 **Giscus** 驱动，点击右上角 **晨星 / 星穹** 即可切换阅读光影。
+
+> [!TIP] 阅读小彩蛋
+> 按下 `Ctrl / ⌘ + K` 可以全文检索；右下角「✦ 留声」藏着星夜八音盒；文章也支持剧透黑幕：||愿你在星光下灵感不断 ✦||。
+
+::github{repo="Lumid0uce/lumidouce-blog" desc="lumidouce.net 主站源码仓库 · Astro 5 + Tailwind CSS + Cloudflare Workers"}
 
 祝阅读愉快，也祝这里一直有光。

@@ -1,0 +1,262 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { fetchBangumiShelf, type ShelfItem } from '../lib/bangumi';
+
+const localEntries = (await getCollection('collection'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(
+    (entry): ShelfItem => ({
+      id: entry.id,
+      order: entry.data.order,
+      title: entry.data.title,
+      originalTitle: entry.data.originalTitle,
+      kind: entry.data.kind,
+      status: entry.data.status,
+      rating: entry.data.rating,
+      cover: entry.data.cover,
+      year: entry.data.year,
+      tags: entry.data.tags,
+      note: entry.data.note,
+      url: entry.data.url,
+      portal: entry.data.portal,
+      source: 'local',
+    }),
+  );
+
+const bgmUser = import.meta.env.BANGUMI_USERNAME || process.env.BANGUMI_USERNAME || '';
+const bgmEntries = await fetchBangumiShelf(bgmUser);
+const items: ShelfItem[] = [...localEntries, ...bgmEntries];
+
+const kindLabel: Record<ShelfItem['kind'], string> = {
+  anime: '番剧',
+  game: '游戏',
+  book: '阅读',
+  music: '音乐',
+};
+
+const statusLabel: Record<ShelfItem['status'], string> = {
+  doing: '进行中',
+  done: '已完成',
+  wish: '心愿单',
+};
+
+const kindCounts = {
+  all: items.length,
+  anime: items.filter((i) => i.kind === 'anime').length,
+  game: items.filter((i) => i.kind === 'game').length,
+  book: items.filter((i) => i.kind === 'book').length,
+  music: items.filter((i) => i.kind === 'music').length,
+};
+---
+
+<BaseLayout
+  title="星光书影 — Lumidouce"
+  description="追番、游戏、阅读与音乐收藏架，记录看过的故事与玩过的世界。"
+  activeNav="collection"
+>
+  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-18 pb-20" data-pagefind-body>
+    <!-- Header -->
+    <div class="pb-8 border-b hairline mb-10 anim-rise">
+      <div class="flex items-center gap-2 text-xs ink-muted mb-1.5">
+        <span class="ink-accent">✦</span>
+        <span class="font-display italic text-base">Starlight Shelf &amp; Collection</span>
+      </div>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold tracking-tight">星光书影</h1>
+          <p class="text-sm ink-muted mt-2">
+            记录正在追的番、沉迷过的游戏、翻完的书与反复循环的旋律。
+            {bgmEntries.length > 0 && (
+              <span class="ink-accent ml-1">· 已同步 Bangumi {bgmEntries.length} 条记录</span>
+            )}
+          </p>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs" id="shelf-status-filter" data-pagefind-ignore>
+          <button type="button" data-status="all" class="soft-btn soft-btn-primary px-3 py-1.5 font-medium">全部状态</button>
+          <button type="button" data-status="doing" class="soft-btn px-3 py-1.5">进行中</button>
+          <button type="button" data-status="done" class="soft-btn px-3 py-1.5">已完成</button>
+          <button type="button" data-status="wish" class="soft-btn px-3 py-1.5">心愿单</button>
+        </div>
+      </div>
+
+      <!-- Kind Filter -->
+      <div class="flex flex-wrap items-center gap-2 mt-6 text-xs" id="shelf-kind-filter" data-pagefind-ignore>
+        <button type="button" data-kind="all" class="soft-btn soft-btn-primary px-3.5 py-1.5 font-medium">
+          全部 <span class="opacity-75 tabular-nums">{kindCounts.all}</span>
+        </button>
+        {(['anime', 'game', 'book', 'music'] as const).map((k) => (
+          <button type="button" data-kind={k} class="soft-btn px-3.5 py-1.5">
+            {kindLabel[k]} <span class="opacity-65 tabular-nums">{kindCounts[k]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Poster Cards Grid -->
+    <div id="shelf-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {items.map((item) => {
+        const stars = Array.from({ length: 5 }, (_, idx) => idx < item.rating);
+        return (
+          <article
+            data-shelf-card
+            data-kind={item.kind}
+            data-status={item.status}
+            data-reveal
+            class="group rounded-2xl border hairline surface-glass overflow-hidden hover:border-[var(--line-hover)] transition-all flex flex-col"
+          >
+            <!-- Cover or Typographic Starlight Poster -->
+            <div class="relative aspect-[16/9] overflow-hidden border-b hairline bg-[var(--bg-2)]">
+              {item.cover ? (
+                <img
+                  src={item.cover}
+                  alt={item.title}
+                  loading="lazy"
+                  data-no-lightbox
+                  class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div class="w-full h-full portal-fallback-art flex flex-col items-center justify-center text-center px-6 select-none">
+                  <span class="ink-gold text-[11px] tracking-[0.4em] mb-2">✦ · ✦</span>
+                  <span class="font-cn-serif text-xl font-bold ink-main line-clamp-1">{item.title}</span>
+                  {item.originalTitle && (
+                    <span class="font-display italic text-sm ink-muted mt-1 line-clamp-1">{item.originalTitle}</span>
+                  )}
+                </div>
+              )}
+
+              <!-- Top Quiet Badges -->
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full surface-glass border hairline ink-main">
+                  {kindLabel[item.kind]}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full surface-glass border hairline ink-accent">
+                  {statusLabel[item.status]}
+                </span>
+              </div>
+
+              {item.year && (
+                <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full surface-glass border hairline text-[11px] ink-muted tabular-nums">
+                  {item.year}
+                </span>
+              )}
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-1.5">
+                  <div class="min-w-0">
+                    <h2 class="font-cn-serif text-lg font-bold ink-main leading-snug">
+                      {item.title}
+                    </h2>
+                    {item.originalTitle && (
+                      <div class="font-display italic text-xs ink-muted truncate mt-0.5">
+                        {item.originalTitle}
+                      </div>
+                    )}
+                  </div>
+                  {item.rating > 0 && (
+                    <div class="flex items-center gap-0.5 text-xs shrink-0 pt-1" aria-label={`评分 ${item.rating} / 5`}>
+                      {stars.map((lit) => (
+                        <span class={lit ? 'ink-gold' : 'opacity-20 ink-muted'}>✦</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <p class="text-xs sm:text-[13.5px] ink-soft leading-[1.8] mt-2.5">
+                  {item.note}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t hairline flex items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap gap-1.5 ink-muted">
+                  {item.tags.slice(0, 3).map((t) => (
+                    <span class="px-2 py-0.5 rounded-full surface-subtle text-[11px]">{t}</span>
+                  ))}
+                </div>
+
+                {item.url && (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-portal-trigger={item.portal ? '' : undefined}
+                    data-portal-url={item.portal ? item.url : undefined}
+                    data-portal-title={item.portal?.title}
+                    data-portal-domain={item.portal?.domain}
+                    data-portal-image={item.portal?.image ?? ''}
+                    data-portal-caption={item.portal?.caption}
+                    data-portal-stamp={item.portal?.stamp}
+                    data-portal-countdown={item.portal?.countdown ?? ''}
+                    data-portal-prefix={item.portal?.prefix}
+                    data-portal-highlight={item.portal?.highlight}
+                    class="ink-accent hover:opacity-75 transition-opacity shrink-0"
+                  >
+                    {item.portal ? '展开明信片' : '查看条目'}
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div id="shelf-empty" class="hidden py-16 text-center text-sm ink-muted">
+      当前筛选条件下还没有记录，运行 <span class="ink-main font-medium">pnpm new:media</span> 即可随时添加。
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var kindBar = document.getElementById('shelf-kind-filter');
+      var statusBar = document.getElementById('shelf-status-filter');
+      var cards = Array.from(document.querySelectorAll('[data-shelf-card]'));
+      var emptyEl = document.getElementById('shelf-empty');
+      if (!kindBar || !statusBar) return;
+
+      var curKind = 'all';
+      var curStatus = 'all';
+
+      function applyFilters() {
+        var visible = 0;
+        cards.forEach(function (card) {
+          var okKind = curKind === 'all' || card.getAttribute('data-kind') === curKind;
+          var okStatus = curStatus === 'all' || card.getAttribute('data-status') === curStatus;
+          var show = okKind && okStatus;
+          card.style.display = show ? '' : 'none';
+          if (show) visible += 1;
+        });
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+      }
+
+      kindBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-kind]');
+        if (!btn) return;
+        curKind = btn.getAttribute('data-kind') || 'all';
+        kindBar.querySelectorAll('button[data-kind]').forEach(function (b) {
+          b.classList.toggle('soft-btn-primary', b === btn);
+          b.classList.toggle('font-medium', b === btn);
+        });
+        applyFilters();
+        if (window.__playCue) window.__playCue('switch');
+      });
+
+      statusBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-status]');
+        if (!btn) return;
+        curStatus = btn.getAttribute('data-status') || 'all';
+        statusBar.querySelectorAll('button[data-status]').forEach(function (b) {
+          b.classList.toggle('soft-btn-primary', b === btn);
+          b.classList.toggle('font-medium', b === btn);
+        });
+        applyFilters();
+        if (window.__playCue) window.__playCue('switch');
+      });
+    })();
+  </script>
+</BaseLayout>

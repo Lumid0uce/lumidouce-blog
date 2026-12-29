@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { remarkLumidouce } from './src/plugins/remark-lumidouce.mjs';
 import { localWriterPlugin } from './scripts/local-writer-plugin.mjs';
 
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
     plugins: [tailwindcss(), localWriterPlugin()],
   },
   markdown: {
-    remarkPlugins: [remarkMath],
+    remarkPlugins: [remarkMath, remarkLumidouce],
     rehypePlugins: [rehypeKatex],
     shikiConfig: {
       themes: {

@@ -6,18 +6,48 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
+const allSeries = Array.from(new Set(posts.map((p) => p.data.series).filter(Boolean) as string[]));
 
 const formatDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const formatMonthDay = (d: Date) =>
+  `${String(d.getMonth() + 1).padStart(2, '0')} 月 ${String(d.getDate()).padStart(2, '0')} 日`;
+
+const yearGroups = Array.from(
+  posts.reduce((map, post) => {
+    const y = post.data.date.getFullYear();
+    const list = map.get(y) || [];
+    list.push(post);
+    map.set(y, list);
+    return map;
+  }, new Map<number, typeof posts>()),
+).sort((a, b) => b[0] - a[0]);
 ---
 
 <BaseLayout title="文章 — Lumidouce" activeNav="posts">
   <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-18 pb-20">
-    <div class="pb-8 border-b hairline flex flex-col sm:flex-row sm:items-end justify-between gap-5 anim-rise">
-      <div>
-        <div class="font-display italic text-base ink-muted mb-1">Essays &amp; Notes</div>
-        <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold tracking-tight">全部手记</h1>
-        <p class="text-sm ink-muted mt-2">共 {posts.length} 篇记录</p>
+    <div class="pb-8 border-b hairline flex flex-col gap-5 anim-rise">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="font-display italic text-base ink-muted mb-1">Essays &amp; Notes</div>
+          <h1 class="font-cn-serif text-3xl sm:text-4xl font-bold tracking-tight">全部手记</h1>
+          <p class="text-sm ink-muted mt-2">
+            共 {posts.length} 篇记录
+            {allSeries.length > 0 && (
+              <span class="ml-1.5">· {allSeries.length} 个连载合集</span>
+            )}
+          </p>
+        </div>
+
+        <!-- View Mode Switcher: List / Timeline -->
+        <div class="flex items-center gap-1.5 text-xs" id="archive-view-switch">
+          <button type="button" data-view="list" class="soft-btn soft-btn-primary px-3.5 py-1.5 font-medium">
+            列表视图
+          </button>
+          <button type="button" data-view="timeline" class="soft-btn px-3.5 py-1.5">
+            时间轴归档
+          </button>
+        </div>
       </div>
 
       {allTags.length > 0 && (
@@ -34,6 +64,7 @@ const formatDate = (d: Date) =>
       )}
     </div>
 
+    <!-- List View with Gliding Focus Rail -->
     <div class="focus-list" data-focus-list id="archive-rows">
       <div class="focus-rail" aria-hidden="true"></div>
       {posts.map((post) => {
@@ -46,9 +77,16 @@ const formatDate = (d: Date) =>
           >
             <div class="essay-row-inner px-3 sm:px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <a href={`/posts/${post.id}`} class="min-w-0 flex-1 block">
-                <h2 class="font-cn-serif text-xl font-semibold tracking-tight mb-1.5">
-                  {post.data.title}
-                </h2>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <h2 class="font-cn-serif text-xl font-semibold tracking-tight">
+                    {post.data.title}
+                  </h2>
+                  {post.data.series && (
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full accent-soft-fill ink-accent">
+                      ✦ {post.data.series}
+                    </span>
+                  )}
+                </div>
                 <p class="text-sm ink-muted leading-relaxed">{post.data.summary}</p>
               </a>
 
@@ -65,33 +103,113 @@ const formatDate = (d: Date) =>
         );
       })}
     </div>
+
+    <!-- Chronological Year Timeline View -->
+    <div id="archive-timeline" class="hidden pt-10 space-y-12">
+      {yearGroups.map(([year, group]) => (
+        <div data-year-group class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-3 md:sticky md:top-24">
+            <div class="font-display italic text-5xl sm:text-6xl ink-accent leading-none tabular-nums">
+              {year}
+            </div>
+            <div class="text-xs ink-muted mt-2 tabular-nums">
+              共 {group.length} 篇手记
+            </div>
+          </div>
+
+          <div class="md:col-span-9 border-l hairline pl-6 space-y-6">
+            {group.map((post) => (
+              <a
+                href={`/posts/${post.id}`}
+                data-timeline-row
+                data-post-tags={post.data.tags.join(',')}
+                class="group relative block pb-5 border-b hairline last:border-b-0"
+              >
+                <span class="absolute -left-[28.5px] top-2 w-2 h-2 rounded-full accent-fill transition-transform duration-300 group-hover:scale-125"></span>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ink-muted mb-1 tabular-nums">
+                  <span>{formatMonthDay(post.data.date)}</span>
+                  <span class="opacity-35">·</span>
+                  <span>{post.data.category}</span>
+                  {post.data.series && (
+                    <span class="px-2 py-0.5 rounded-full accent-soft-fill ink-accent text-[11px]">
+                      ✦ {post.data.series}
+                    </span>
+                  )}
+                </div>
+                <h2 class="font-cn-serif text-lg sm:text-xl font-semibold ink-main group-hover:ink-accent transition-colors">
+                  {post.data.title}
+                </h2>
+                <p class="text-xs sm:text-sm ink-muted mt-1 line-clamp-1">{post.data.summary}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   </section>
 
   <script is:inline>
     (function () {
       var bar = document.getElementById('tag-filter-bar');
+      var viewSwitch = document.getElementById('archive-view-switch');
       var list = document.getElementById('archive-rows');
-      if (!bar || !list) return;
+      var timeline = document.getElementById('archive-timeline');
+      var selectedTag = '__all';
 
-      bar.addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-tag]');
-        if (!btn) return;
-        var selected = btn.getAttribute('data-tag');
+      function applyTagFilter() {
+        if (list) {
+          list.querySelectorAll('[data-focus-row]').forEach(function (row) {
+            var tags = (row.getAttribute('data-post-tags') || '').split(',');
+            row.style.display = selectedTag === '__all' || tags.includes(selectedTag) ? '' : 'none';
+          });
+          var rail = list.querySelector('.focus-rail');
+          if (rail) rail.classList.remove('active');
+        }
 
-        bar.querySelectorAll('button').forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle('soft-btn-primary', active);
-          b.classList.toggle('font-medium', active);
+        if (timeline) {
+          timeline.querySelectorAll('[data-year-group]').forEach(function (group) {
+            var visibleInYear = 0;
+            group.querySelectorAll('[data-timeline-row]').forEach(function (row) {
+              var tags = (row.getAttribute('data-post-tags') || '').split(',');
+              var show = selectedTag === '__all' || tags.includes(selectedTag);
+              row.style.display = show ? '' : 'none';
+              if (show) visibleInYear += 1;
+            });
+            group.style.display = visibleInYear > 0 ? '' : 'none';
+          });
+        }
+      }
+
+      if (bar) {
+        bar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-tag]');
+          if (!btn) return;
+          selectedTag = btn.getAttribute('data-tag') || '__all';
+          bar.querySelectorAll('button').forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('soft-btn-primary', active);
+            b.classList.toggle('font-medium', active);
+          });
+          applyTagFilter();
+          if (window.__playCue) window.__playCue('switch');
         });
+      }
 
-        list.querySelectorAll('[data-focus-row]').forEach(function (row) {
-          var tags = (row.getAttribute('data-post-tags') || '').split(',');
-          row.style.display = selected === '__all' || tags.includes(selected) ? '' : 'none';
+      if (viewSwitch && list && timeline) {
+        viewSwitch.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-view]');
+          if (!btn) return;
+          var mode = btn.getAttribute('data-view');
+          viewSwitch.querySelectorAll('button[data-view]').forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('soft-btn-primary', active);
+            b.classList.toggle('font-medium', active);
+          });
+          list.classList.toggle('hidden', mode !== 'list');
+          timeline.classList.toggle('hidden', mode !== 'timeline');
+          if (window.__playCue) window.__playCue('switch');
         });
-
-        var rail = list.querySelector('.focus-rail');
-        if (rail) rail.classList.remove('active');
-      });
+      }
     })();
   </script>
 </BaseLayout>

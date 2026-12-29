@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Giscus from '../components/Giscus.astro';
+import { fetchFriendsFeed } from '../lib/friends-feed';
 
 const [posts, moments, projects, friends] = await Promise.all([
   getCollection('posts', ({ data }) => !data.draft),
@@ -11,6 +12,19 @@ const [posts, moments, projects, friends] = await Promise.all([
 ]);
 
 const sortedFriends = friends.sort((a, b) => a.data.order - b.data.order);
+const friendFeed = await fetchFriendsFeed(
+  sortedFriends.map((f) => ({
+    name: f.data.name,
+    domain: f.data.domain,
+    url: f.data.url,
+    rss: f.data.rss,
+  })),
+);
+
+const fmtShortDate = (d: Date) =>
+  d.getTime() > 0
+    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    : '';
 
 const countChars = (text: string) =>
   text
@@ -43,7 +57,7 @@ const stackGroups = [
   description="关于 Lumidouce、个人站点导航、星光邮票友链墙与留言板。"
   activeNav="about"
 >
-  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-18 pb-20">
+  <section class="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-18 pb-20" data-pagefind-body>
     <!-- Header -->
     <div class="pb-8 border-b hairline mb-12 anim-rise">
       <div class="flex items-center gap-2 text-xs ink-muted mb-1.5">
@@ -248,8 +262,56 @@ const stackGroups = [
       </div>
     </div>
 
+    <!-- Friends RSS Circle («星光来信») -->
+    <div class="mb-16" data-reveal data-pagefind-ignore>
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="font-display italic text-base ink-muted mb-1">Friends Feed</div>
+          <h2 class="font-cn-serif text-2xl sm:text-3xl font-bold tracking-tight">星光来信 · 友链动态</h2>
+          <p class="text-xs sm:text-sm ink-muted mt-1.5">
+            每次构建时自动汇总配置了 RSS 的友链近期更新，像收一叠来自朋友站点的明信片。
+          </p>
+        </div>
+      </div>
+
+      {friendFeed.length > 0 ? (
+        <div class="divide-y hairline border-t border-b hairline">
+          {friendFeed.map((item) => (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noreferrer"
+              class="group py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 hover:bg-[var(--accent-soft)] px-3 -mx-3 rounded-xl transition-colors"
+            >
+              <div class="min-w-0">
+                <div class="text-sm sm:text-[15px] font-medium ink-main group-hover:ink-accent transition-colors truncate">
+                  {item.title}
+                </div>
+                {item.excerpt && (
+                  <p class="text-xs ink-muted line-clamp-1 mt-0.5">{item.excerpt}</p>
+                )}
+              </div>
+              <div class="flex items-center gap-2 text-xs ink-muted shrink-0 tabular-nums">
+                <span>{item.friendName}</span>
+                {fmtShortDate(item.date) && (
+                  <>
+                    <span class="opacity-35">·</span>
+                    <span>{fmtShortDate(item.date)}</span>
+                  </>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="p-5 rounded-2xl border hairline surface-glass text-xs ink-muted leading-relaxed">
+          目前还没有友链配置 RSS 订阅源。以后在友链 JSON 中补充 <span class="ink-main font-medium">rss</span> 字段（如 <span class="ink-main">https://example.com/rss.xml</span>），这里就会自动汇聚朋友们的新文章。
+        </div>
+      )}
+    </div>
+
     <!-- Guestbook & Friend Exchange via Giscus -->
-    <div id="guestbook" class="max-w-3xl">
+    <div id="guestbook" class="max-w-3xl" data-pagefind-ignore>
       <Giscus slug="about" heading="留言板与友链申请" />
     </div>
   </section>
