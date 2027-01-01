@@ -33,9 +33,10 @@ const previewLink = $('w-preview-link');
 const fileInput = $('w-file-input');
 
 function todayStr() {
-  const d = new Date();
+  // Site content is dated in Beijing time, whatever zone the browser is in.
+  const d = new Date(Date.now() + 8 * 60 * 60 * 1000);
   const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
 }
 
 let toastTimer = null;

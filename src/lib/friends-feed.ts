@@ -18,17 +18,26 @@ export interface FriendFeedItem {
   excerpt: string;
 }
 
-function decodeXml(raw: string): string {
+function decodeEntities(raw: string): string {
   return raw
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/&amp;/g, '&');
+}
+
+function decodeXml(raw: string): string {
+  // Feeds routinely ship HTML as entity-escaped text (`&lt;p&gt;..`), so decode entities
+  // *before* stripping tags; `&amp;` goes last so `&amp;lt;` is not double-decoded.
+  const unwrapped = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  const hadCdata = unwrapped !== raw;
+  const text = hadCdata ? unwrapped : decodeEntities(unwrapped);
+  // Only real tags (`<p>`, `</a>`, `<br/>`): a decoded title like "1 < 2 and 3 > 2" must survive.
+  const stripped = text.replace(/<\/?[A-Za-z][^>]*>/g, ' ');
+  // CDATA payloads and entity-escaped HTML still carry their own entities after tag stripping.
+  const out = hadCdata || stripped !== text ? decodeEntities(stripped) : stripped;
+  return out.replace(/\s+/g, ' ').trim();
 }
 
 function tagText(block: string, tag: string): string {
@@ -38,8 +47,18 @@ function tagText(block: string, tag: string): string {
 }
 
 function atomLink(block: string): string {
-  const m = block.match(/<link[^>]+href=["']([^"']+)["'][^>]*>/i);
-  return m ? m[1].trim() : '';
+  const links = block.match(/<link\b[^>]*>/gi) || [];
+  let fallback = '';
+  for (const tag of links) {
+    const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
+    if (!href) continue;
+    const rel = tag.match(/rel=["']([^"']+)["']/i)?.[1]?.toLowerCase();
+    const clean = decodeEntities(href.trim());
+    // Prefer the human-facing page over rel="self" / "enclosure" / "replies" links.
+    if (!rel || rel === 'alternate') return clean;
+    if (!fallback && rel !== 'self' && rel !== 'enclosure' && rel !== 'replies') fallback = clean;
+  }
+  return fallback;
 }
 
 function parseFeedXml(xml: string, src: FriendFeedSource): FriendFeedItem[] {

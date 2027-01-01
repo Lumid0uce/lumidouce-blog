@@ -8,12 +8,14 @@ const [kind, ...rest] = process.argv.slice(2);
 const rawArg = rest.join(' ').trim();
 
 const pad = (n) => String(n).padStart(2, '0');
-const now = new Date();
-const y = now.getFullYear();
-const mo = pad(now.getMonth() + 1);
-const d = pad(now.getDate());
-const h = pad(now.getHours());
-const mi = pad(now.getMinutes());
+// The site is authored in Beijing time (+08:00); derive the calendar fields from that zone
+// instead of the machine's local zone so the written offset always matches the written time.
+const shifted = new Date(Date.now() + 8 * 60 * 60 * 1000);
+const y = shifted.getUTCFullYear();
+const mo = pad(shifted.getUTCMonth() + 1);
+const d = pad(shifted.getUTCDate());
+const h = pad(shifted.getUTCHours());
+const mi = pad(shifted.getUTCMinutes());
 const dateOnly = `${y}-${mo}-${d}`;
 const dateTimeIso = `${y}-${mo}-${d}T${h}:${mi}:00+08:00`;
 
@@ -23,6 +25,22 @@ function toSlug(input, fallback) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return ascii || fallback;
+}
+
+function yamlQuote(value) {
+  return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+function nextOrder(dir) {
+  let max = 0;
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      const n = Number(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).order);
+      if (Number.isFinite(n) && n > max) max = n;
+    } catch {}
+  }
+  return max + 1;
 }
 
 function ensureUniquePath(dir, baseName, ext) {
@@ -41,7 +59,7 @@ if (kind === 'post') {
   const slug = toSlug(title, `${dateOnly}-note`);
   const target = ensureUniquePath(path.join(root, 'src/content/posts'), slug, '.md');
   const content = `---
-title: "${title.replace(/"/g, '\\"')}"
+title: ${yamlQuote(title)}
 subtitle: "Starlight Note"
 date: ${dateOnly}
 category: "随笔"
@@ -62,7 +80,7 @@ readingTime: "3 min"
   const target = ensureUniquePath(path.join(root, 'src/content/moments'), base, '.md');
   const content = `---
 date: ${dateTimeIso}
-tag: "${tag.replace(/"/g, '\\"')}"
+tag: ${yamlQuote(tag)}
 mood: "柔灯夜色"
 ---
 
@@ -74,8 +92,7 @@ mood: "柔灯夜色"
   const name = rawArg || '新朋友的小站';
   const dir = path.join(root, 'src/content/friends');
   fs.mkdirSync(dir, { recursive: true });
-  const existing = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
-  const order = existing.length + 1;
+  const order = nextOrder(dir);
   const slug = toSlug(name, `friend-${order}`);
   const target = ensureUniquePath(dir, `${pad(order)}-${slug}`, '.json');
   const payload = {
@@ -100,8 +117,7 @@ mood: "柔灯夜色"
   const title = rawArg || '新收藏作品';
   const dir = path.join(root, 'src/content/collection');
   fs.mkdirSync(dir, { recursive: true });
-  const existing = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
-  const order = existing.length + 1;
+  const order = nextOrder(dir);
   const slug = toSlug(title, `media-${order}`);
   const target = ensureUniquePath(dir, `${pad(order)}-${slug}`, '.json');
   const payload = {

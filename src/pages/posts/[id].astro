@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Giscus from '../../components/Giscus.astro';
+import { siteDateParts, formatIsoDay } from '../../lib/date';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('posts', ({ data }) => !data.draft))
@@ -37,9 +38,11 @@ const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth <= 3);
 const dialCount = 24;
 
-const formatDate = (d: Date) =>
-  `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
-const shortDate = `${post.data.date.getFullYear()}-${String(post.data.date.getMonth() + 1).padStart(2, '0')}-${String(post.data.date.getDate()).padStart(2, '0')}`;
+const formatDate = (d: Date) => {
+  const p = siteDateParts(d);
+  return `${p.year} 年 ${p.month} 月 ${p.day} 日`;
+};
+const shortDate = formatIsoDay(post.data.date);
 const currentSeriesIdx = seriesPosts.findIndex((p) => p.id === post.id);
 ---
 

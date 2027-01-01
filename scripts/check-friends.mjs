@@ -23,10 +23,13 @@ async function probeUrl(url) {
         },
       });
       clearTimeout(timer);
+      // We only need the status line: release the connection instead of leaving the body unread.
+      try { await res.body?.cancel(); } catch {}
       if (res.status < 400) {
         return { ok: true, status: res.status };
       }
-      if (method === 'HEAD' && (res.status === 403 || res.status === 405 || res.status === 501)) {
+      // Many servers answer HEAD with 4xx/5xx while serving GET fine, so always confirm with GET.
+      if (method === 'HEAD') {
         continue;
       }
       return { ok: false, status: res.status, error: `HTTP ${res.status}` };

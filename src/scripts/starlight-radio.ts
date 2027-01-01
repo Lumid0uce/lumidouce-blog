@@ -110,8 +110,12 @@ class StarlightRadioEngine {
           src: t.src!,
         }));
       if (custom.length > 0) {
+        // Don't swap the track list underneath a running/selected track: the UI would show a
+        // custom track while the synth keeps playing (or vice versa).
+        const current = this.tracks[this.index];
         this.tracks = [...custom, ...BUILTIN_TRACKS];
-        this.index = 0;
+        const keep = this.tracks.findIndex((t) => t.id === current?.id);
+        this.index = this.playing && keep >= 0 ? keep : 0;
         this.emit();
       }
     } catch {}
@@ -266,11 +270,17 @@ class StarlightRadioEngine {
         this.audioEl.addEventListener('timeupdate', () => this.emit());
         this.audioEl.addEventListener('ended', () => this.next());
       }
-      if (this.audioEl.src !== new URL(track.src, window.location.origin).href) {
-        this.audioEl.src = track.src;
+      // Always assign the origin-resolved URL: a relative `src` would otherwise resolve against
+      // the current page path, and never compare equal, restarting the track on every resume.
+      const absSrc = new URL(track.src, window.location.origin).href;
+      if (this.audioEl.src !== absSrc) {
+        this.audioEl.src = absSrc;
       }
       this.audioEl.volume = this.volume;
-      void this.audioEl.play().catch(() => {
+      void this.audioEl.play().catch((err: unknown) => {
+        // pause()/src swaps (rapid next/prev) reject the superseded play() with AbortError;
+        // that must not flip the freshly started track to the paused state.
+        if (err instanceof DOMException && err.name === 'AbortError') return;
         this.playing = false;
         this.emit();
       });

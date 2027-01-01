@@ -141,6 +141,31 @@ function initVeilNavigation(): void {
     }
   } catch {}
 
+  // Back/forward cache restores the page exactly as it was frozen: with the cover veil still
+  // fully opaque. Reset it so returning to a page never leaves a blank screen.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    // The reveal flag was set for a navigation that bfcache just undid; a stale flag would make
+    // the next reload/typed-URL load play a bogus reveal.
+    try { sessionStorage.removeItem(VEIL_FLAG); } catch {}
+    const veil = document.getElementById('page-veil');
+    if (veil) {
+      veil.getAnimations().forEach((a) => a.cancel());
+      veil.style.opacity = '0';
+    }
+    // The frozen page may predate theme / sound / reading-shelf changes made on other pages.
+    try {
+      const saved = localStorage.getItem('lumidouce:theme') === 'dark' ? 'dark' : 'light';
+      const root = document.documentElement;
+      if ((root.dataset.theme || 'light') !== saved) {
+        root.dataset.theme = saved;
+        window.dispatchEvent(new CustomEvent('lumidouce:visualchange'));
+      }
+    } catch {}
+    syncUI();
+    syncBookmarksUI();
+  });
+
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const anchor = (e.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null;
@@ -372,7 +397,10 @@ function initBookmarks(): void {
       }
     });
     document.addEventListener('click', (e) => {
-      if (!shelfPanel.classList.contains('hidden') && !shelfPanel.contains(e.target as Node) && e.target !== shelfTrigger) {
+      // composedPath() is captured at dispatch time; `e.target` may already be detached because
+      // the shelf list re-renders (e.g. after clicking "移除"), which made contains() fail.
+      const inside = e.composedPath().includes(shelfPanel);
+      if (!shelfPanel.classList.contains('hidden') && !inside && e.target !== shelfTrigger) {
         shelfPanel.classList.add('hidden');
       }
     });

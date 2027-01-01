@@ -83,7 +83,7 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     <script is:inline>
       (function () {
         try {
-          var theme = localStorage.getItem('lumidouce:theme') || 'light';
+          var theme = localStorage.getItem('lumidouce:theme') === 'dark' ? 'dark' : 'light';
           var isDark = theme === 'dark';
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = isDark ? 'only dark' : 'only light';

@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { loadOgFontsForText } from '../../lib/og-fonts';
+import { siteDateParts, pad2 } from '../../lib/date';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
@@ -16,7 +17,8 @@ export const GET: APIRoute = async ({ props }) => {
   const { post } = props as { post: CollectionEntry<'posts'> };
   const { title, subtitle, summary, category, series, date, tags, readingTime } = post.data;
 
-  const dateText = `${date.getFullYear()} · ${String(date.getMonth() + 1).padStart(2, '0')} · ${String(date.getDate()).padStart(2, '0')}`;
+  const dp = siteDateParts(date);
+  const dateText = `${dp.year} · ${pad2(dp.month)} · ${pad2(dp.day)}`;
   const readText = readingTime.replace('min', '分钟阅读');
   const badgeText = series ? `${category} · ${series}` : category;
   const tagText = tags.slice(0, 3).join('  ·  ');

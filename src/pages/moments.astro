@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteDateParts, pad2 } from '../lib/date';
 
 const rawMoments = (await getCollection('moments'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -12,8 +13,10 @@ const moments = await Promise.all(
   })),
 );
 
-const formatDateTime = (d: Date) =>
-  `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const formatDateTime = (d: Date) => {
+  const p = siteDateParts(d);
+  return `${p.year}年${p.month}月${p.day}日 ${pad2(p.hour)}:${pad2(p.minute)}`;
+};
 ---
 
 <BaseLayout title="说说 — Lumidouce" activeNav="moments">

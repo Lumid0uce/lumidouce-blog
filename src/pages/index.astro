@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AmbientMotes from '../components/AmbientMotes.astro';
+import { siteDateParts, pad2 } from '../lib/date';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -25,11 +26,15 @@ const postUrls = posts.map((p) => `/posts/${p.id}`);
 const leftGlyphs = ['L', 'u', 'm', 'i'];
 const rightGlyphs = ['d', 'o', 'u', 'c', 'e'];
 
-const formatDate = (d: Date) =>
-  `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+const formatDate = (d: Date) => {
+  const p = siteDateParts(d);
+  return `${p.year} 年 ${p.month} 月 ${p.day} 日`;
+};
 
-const formatMomentDate = (d: Date) =>
-  `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const formatMomentDate = (d: Date) => {
+  const p = siteDateParts(d);
+  return `${p.month} 月 ${p.day} 日 ${pad2(p.hour)}:${pad2(p.minute)}`;
+};
 ---
 
 <BaseLayout title="Lumidouce — 柔灯手记" activeNav="home">

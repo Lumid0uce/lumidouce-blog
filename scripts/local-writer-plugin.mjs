@@ -74,6 +74,9 @@ function parseFrontmatter(raw) {
         .filter(Boolean);
     } else if (val === 'true' || val === 'false') {
       meta[key] = val === 'true';
+    } else if (val.length >= 2 && val.startsWith('"') && val.endsWith('"')) {
+      // Mirror yamlStr(): undo \\ and \" so load -> save round-trips don't double the escapes.
+      meta[key] = val.slice(1, -1).replace(/\\([\\"])/g, '$1');
     } else {
       meta[key] = val.replace(/^["']|["']$/g, '');
     }
@@ -101,11 +104,28 @@ function sanitizeSlug(raw, fallback) {
 }
 
 function formatLocalDate(withTime) {
-  const d = new Date();
+  // Site content is authored in Beijing time; use it regardless of the machine's zone so the
+  // hard-coded +08:00 offset below is truthful.
+  const d = new Date(Date.now() + 8 * 60 * 60 * 1000);
   const pad = (n) => String(n).padStart(2, '0');
-  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const day = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
   if (!withTime) return day;
-  return `${day}T${pad(d.getHours())}:${pad(d.getMinutes())}:00+08:00`;
+  return `${day}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00+08:00`;
+}
+
+// Front-matter keys the writer UI does not edit. When re-saving an existing file they must be
+// carried over verbatim, otherwise editing a post silently drops them.
+function readPreservedLines(target, keys) {
+  if (!fs.existsSync(target)) return {};
+  const raw = fs.readFileSync(target, 'utf8');
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return {};
+  const found = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const m = line.match(/^([A-Za-z0-9_]+)\s*:/);
+    if (m && keys.includes(m[1])) found[m[1]] = line;
+  }
+  return found;
 }
 
 function listDir(dir, kind) {
@@ -213,9 +233,24 @@ export function localWriterPlugin() {
               if (!target) return sendJson(res, 400, { ok: false, error: '文件名不合法' });
 
               fs.mkdirSync(POSTS_DIR, { recursive: true });
-              const seriesLines = series
-                ? `\nseries: ${yamlStr(series)}${!Number.isNaN(seriesOrder) && seriesOrder > 0 ? `\nseriesOrder: ${seriesOrder}` : ''}`
-                : '';
+              const kept = readPreservedLines(target, ['updated', 'palette', 'seriesOrder', 'readingTime']);
+              const orderLine =
+                !Number.isNaN(seriesOrder) && seriesOrder > 0
+                  ? `\nseriesOrder: ${seriesOrder}`
+                  : kept.seriesOrder
+                    ? `\n${kept.seriesOrder}`
+                    : '';
+              const seriesLines = series ? `\nseries: ${yamlStr(series)}${orderLine}` : '';
+              const extraLines = ['updated', 'palette'].map((k) => (kept[k] ? `\n${kept[k]}` : '')).join('');
+              // The UI has no readingTime field. Keep a hand-set value, but an auto-estimated one
+              // (== estimate of the previous body) must follow the edited body, not go stale.
+              let readingTimeLine = `readingTime: ${yamlStr(readingTime)}`;
+              if (!String(payload.readingTime || '').trim() && kept.readingTime && fs.existsSync(target)) {
+                const old = parseFrontmatter(fs.readFileSync(target, 'utf8'));
+                if (String(old.meta.readingTime || '') !== estimateReadingTime(old.body)) {
+                  readingTimeLine = kept.readingTime;
+                }
+              }
               const md = `---
 title: ${yamlStr(title)}
 subtitle: ${yamlStr(subtitle)}
@@ -225,7 +260,7 @@ tags: [${tags.map(yamlStr).join(', ')}]
 summary: ${yamlStr(summary)}${seriesLines}
 featured: ${featured}
 draft: ${draft}
-readingTime: ${yamlStr(readingTime)}
+${readingTimeLine}${extraLines}
 ---
 
 ${body}`;
@@ -240,7 +275,6 @@ ${body}`;
               });
             } else {
               const nowFull = formatLocalDate(true);
-              const date = String(payload.date || '').trim() || nowFull;
               const tag = String(payload.tag || '').trim() || '日常';
               const mood = String(payload.mood || '').trim();
               const defaultSlug = nowFull.slice(0, 16).replace(/[T:]/g, '-');
@@ -248,6 +282,9 @@ ${body}`;
               const fileName = `${slug}.md`;
               const target = safeResolve(MOMENTS_DIR, fileName);
               if (!target) return sendJson(res, 400, { ok: false, error: '文件名不合法' });
+              // Re-saving an existing moment must keep its original timestamp (the UI has no date field).
+              const keptDate = readPreservedLines(target, ['date']).date;
+              const date = String(payload.date || '').trim() || (keptDate ? keptDate.replace(/^date\s*:\s*/, '').trim() : nowFull);
 
               fs.mkdirSync(MOMENTS_DIR, { recursive: true });
               const moodLine = mood ? `\nmood: ${yamlStr(mood)}` : '';

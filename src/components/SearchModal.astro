@@ -40,7 +40,7 @@
     var closeBtn = document.getElementById('search-close-btn');
     var cache = null;
     var pagefindApi = null;
-    var pagefindTried = false;
+    var pagefindPromise = null;
     var searchSeq = 0;
 
     var kindMap = { ESSAY: '手记', NOTE: '说说', WORK: '项目', SHELF: '书影' };
@@ -60,9 +60,14 @@
         .replace(/&lt;\/mark&gt;/g, '</mark>');
     }
 
-    async function loadPagefind() {
-      if (pagefindTried) return pagefindApi;
-      pagefindTried = true;
+    function loadPagefind() {
+      // Share one in-flight load: openSearch() and the first keystroke both call this, and a
+      // second caller must wait for the engine instead of silently getting null (fallback index).
+      if (!pagefindPromise) pagefindPromise = doLoadPagefind();
+      return pagefindPromise;
+    }
+
+    async function doLoadPagefind() {
       try {
         var mod = await import('/pagefind/pagefind.js');
         if (mod && typeof mod.search === 'function') {

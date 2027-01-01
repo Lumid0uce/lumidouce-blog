@@ -1,11 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { siteDateParts, pad2 } from '../lib/date';
 
 function stripMd(raw: string): string {
   return raw
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/::(?:github|card)\{[^}]*\}/g, ' ')
-    .replace(/[#*_>`~$[\]()|!-]/g, ' ')
+    .replace(/^\s*(?:[-*+]\s+|-{3,}\s*$)/gm, ' ')
+    .replace(/[#*>`~$[\]()|!]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -18,8 +20,10 @@ export const GET: APIRoute = async () => {
     getCollection('collection'),
   ]);
 
-  const fmt = (d: Date) =>
-    `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  const fmt = (d: Date) => {
+    const p = siteDateParts(d);
+    return `${p.year}.${pad2(p.month)}.${pad2(p.day)}`;
+  };
 
   const items = [
     ...posts.map((p) => ({

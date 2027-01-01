@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Giscus from '../components/Giscus.astro';
 import { fetchFriendsFeed } from '../lib/friends-feed';
+import { formatIsoDay } from '../lib/date';
 
 const [posts, moments, projects, friends] = await Promise.all([
   getCollection('posts', ({ data }) => !data.draft),
@@ -22,9 +23,7 @@ const friendFeed = await fetchFriendsFeed(
 );
 
 const fmtShortDate = (d: Date) =>
-  d.getTime() > 0
-    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    : '';
+  d.getTime() > 0 ? formatIsoDay(d) : '';
 
 const countChars = (text: string) =>
   text
